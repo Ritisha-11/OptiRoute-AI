@@ -32,6 +32,26 @@ needed both an energy saving and quality within the margin, so it was not met.
 The test used 80 synthetic, AI-written questions on one laptop, and energy is an estimate. The
 [project report](docs/REPORT.md) covers the method, all nine systems, limits and AI use.
 
+## Screenshots
+
+These screenshots show the app running with the real models. Their times and energy values come
+from single demo runs and are **not** test results.
+
+### Reusing an answer to a reworded question
+
+![A saved answer reused for a reworded question, with time, model calls, tokens and estimated energy above it](docs/images/cached-answer.png)
+
+| New answer from the large model | How the cache matched the question |
+|---|---|
+| ![A new answer about photosynthesis from the large model](docs/images/new-answer.png) | ![The Steps tab, showing the matched question, its similarity and one match check](docs/images/steps.png) |
+
+### Warning about a possible problem
+
+The validator warns that this answer was cut off. Its "repeats itself" warning can be wrong because
+of the known bug described above.
+
+![A step-by-step answer with a formula and a warning that it was cut off and repeats itself](docs/images/flagged-answer.png)
+
 ## How it works
 
 Prompt → Optimizer → Semantic cache → Router → Prompt strategy → Model → Validator → Metrics
@@ -157,7 +177,8 @@ The test set has already been used. If you change the system based on these resu
 | `config/` | Tuned settings, trained router and power readings |
 | `eval/data/` | Development and test questions, with their limits |
 | `results/` | Saved raw results and summaries |
-| `docs/` | [Project report](docs/REPORT.md), [evaluation plan](docs/EVALUATION_PLAN.md) and [API documentation](docs/API.md) |
+| `docs/` | [Project report](docs/REPORT.md), [evaluation plan](docs/EVALUATION_PLAN.md), [API documentation](docs/API.md), [course report](docs/COURSE_REPORT.md) and README screenshots |
+| `report/` | [Course report PDF](report/OptiRoute_AI_Report.pdf) and its LaTeX source |
 
 ## License
 
