@@ -79,7 +79,7 @@ describe("App", () => {
     runPrompt("Explain lists");
 
     const badge = await screen.findByText("Answered by the small model");
-    expect(badge.closest("section")?.textContent).toContain(answer);
+    expect(badge.closest("[role=tabpanel]")?.textContent).toContain(answer);
     expect(screen.queryByRole("img")).toBeNull();
   });
 
@@ -127,8 +127,32 @@ describe("App", () => {
     expect(screen.getAllByText("—")).toHaveLength(Object.keys(sessionMetrics).length);
   });
 
+  it("shows one tab at a time and returns to the answer for each new question", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("tab", { name: "Totals" }));
+    expect(screen.getAllByRole("tabpanel")).toEqual([
+      screen.getByRole("tabpanel", { name: "Totals" }),
+    ]);
+
+    runPrompt("Explain lists");
+    const panel = screen.getByRole("tabpanel", { name: "Answer" });
+    await waitFor(() => { expect(panel.textContent).toContain(modelResponse.answer); });
+
+    fireEvent.click(screen.getByRole("tab", { name: "Steps" }));
+    screen.getByRole("heading", { name: "2. Semantic cache" });
+  });
+
+  it("moves between tabs with the arrow keys", () => {
+    render(<App />);
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Answer" }), { key: "ArrowLeft" });
+
+    const totals = screen.getByRole("tab", { name: "Totals", selected: true });
+    expect(document.activeElement).toBe(totals);
+  });
+
   it("clears the cache and reports the backend's count", async () => {
     render(<App />);
+    fireEvent.click(screen.getByRole("tab", { name: "Totals" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear saved answers" }));
 
     await screen.findByText("Saved answers cleared: 5");

@@ -1,7 +1,6 @@
 import type { SessionMetrics } from "../api/types";
 import { formatCount, formatDuration, formatEnergy } from "../format";
 import type { Resource } from "../hooks/usePolledResource";
-import { Card } from "./Card";
 import { ClearCacheButton } from "./ClearCacheButton";
 import { Disclosure } from "./Disclosure";
 import { StatTiles } from "./StatTiles";
@@ -34,17 +33,16 @@ interface SessionTotalsProps {
 
 export function SessionTotals({ metrics }: SessionTotalsProps) {
   return (
-    <Card title="Totals since the app started">
-      <div className="space-y-4">
-        <StatTiles items={mainItems(metrics.data)} />
-        {metrics.error && (
-          <p className="text-sm text-red-800">Totals could not be loaded. {metrics.error.message}</p>
-        )}
-        <Disclosure summary="More totals">
-          <ValueList items={otherItems(metrics.data)} />
-        </Disclosure>
-        <ClearCacheButton onCleared={() => void metrics.refresh()} />
-      </div>
-    </Card>
+    <div className="space-y-4">
+      <p className="text-sm text-slate-600">Since the app started</p>
+      <StatTiles items={mainItems(metrics.data)} />
+      {metrics.error && (
+        <p className="text-sm text-red-800">Totals could not be loaded. {metrics.error.message}</p>
+      )}
+      <Disclosure summary="More totals">
+        <ValueList items={otherItems(metrics.data)} />
+      </Disclosure>
+      <ClearCacheButton onCleared={() => void metrics.refresh()} />
+    </div>
   );
 }

@@ -111,8 +111,9 @@ Then open <http://localhost:5173>. To see the cache work:
 1. Choose **1. Simple question** and press **Ask**.
 2. When the answer appears, choose **2. Same question, reworded** and press **Ask**.
 
-Open **Details** beside a step to see more about it. Use **Settings** to turn steps on or off.
-**Clear saved answers** or a backend restart empties the cache. Avoid editing files in `frontend/`
+Open the **Steps** tab to see what each module did, then select **Details** for more. Use
+**Settings** to turn steps on or off. To empty the cache, select **Clear saved answers** in the
+**Totals** tab or restart the backend. Avoid editing files in `frontend/`
 just before or during a demo, because the development server may reload the page and clear the
 answer. The [API documentation](docs/API.md) describes the API.
 

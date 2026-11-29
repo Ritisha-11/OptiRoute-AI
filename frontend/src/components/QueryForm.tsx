@@ -52,7 +52,7 @@ export function QueryForm({ isRunning, onRun }: QueryFormProps) {
         <button
           type="submit"
           disabled={!canRun}
-          className="w-full cursor-pointer rounded-md bg-teal-700 px-6 py-2 font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 sm:w-auto"
+          className="w-full cursor-pointer rounded-md bg-teal-700 px-6 py-2 font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
         >
           {isRunning ? "Working" : "Ask"}
         </button>

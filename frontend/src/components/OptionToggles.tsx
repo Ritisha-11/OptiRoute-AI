@@ -20,7 +20,7 @@ export function OptionToggles({ options, onChange }: OptionTogglesProps) {
   return (
     <fieldset>
       <legend className="sr-only">Steps to use</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1">
         {TOGGLES.map(({ key, label, description }) => (
           <div key={key}>
             <label className="relative flex cursor-pointer items-center gap-2 text-sm font-medium">

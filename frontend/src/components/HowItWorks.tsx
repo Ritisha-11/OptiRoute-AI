@@ -1,5 +1,3 @@
-import { Card } from "./Card";
-
 const STEPS = [
   "Shortens your question if it can.",
   "Looks for a saved answer to the same question.",
@@ -10,12 +8,13 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <Card title="How it works">
+    <div>
+      <h3 className="mb-3 font-semibold">How it works</h3>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">
         {STEPS.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
-    </Card>
+    </div>
   );
 }
