@@ -111,6 +111,10 @@ Then open <http://localhost:5173>. To see the cache work:
 1. Choose **1. Simple question** and press **Ask**.
 2. When the answer appears, choose **2. Same question, reworded** and press **Ask**.
 
+On a window at least 768 pixels wide, drag the dividers to resize the blocks, or select a divider
+and use the arrow keys. Your browser remembers the sizes. Double-click a divider to reset it, or
+select **Reset layout** to reset both.
+
 Open the **Steps** tab to see what each module did, then select **Details** for more. Use
 **Settings** to turn steps on or off. To empty the cache, select **Clear saved answers** in the
 **Totals** tab or restart the backend. Avoid editing files in `frontend/`

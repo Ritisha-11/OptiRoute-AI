@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useState } from "react";
+import { type ReactNode, type SyntheticEvent, useState } from "react";
 
 import { MAX_PROMPT_LENGTH } from "../api/client";
 import type { QueryOptions, QueryRequest } from "../api/types";
@@ -17,11 +17,13 @@ const ALL_STAGES_ON: QueryOptions = {
 };
 
 interface QueryFormProps {
+  /** Goes between the two blocks. */
+  divider: ReactNode;
   isRunning: boolean;
   onRun: (query: QueryRequest) => void;
 }
 
-export function QueryForm({ isRunning, onRun }: QueryFormProps) {
+export function QueryForm({ divider, isRunning, onRun }: QueryFormProps) {
   const [prompt, setPrompt] = useState("");
   const [options, setOptions] = useState(ALL_STAGES_ON);
   const canRun = !isRunning && prompt.trim() !== "";
@@ -32,34 +34,40 @@ export function QueryForm({ isRunning, onRun }: QueryFormProps) {
   }
 
   return (
-    <Card title="Ask a question">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <textarea
-            aria-label="Question"
-            value={prompt}
-            onChange={(event) => { setPrompt(event.target.value); }}
-            maxLength={MAX_PROMPT_LENGTH}
-            rows={3}
-            placeholder="Type your question here"
-            className="w-full resize-y rounded-md border border-slate-300 p-3 text-base focus:outline-2 focus:outline-teal-700"
-          />
-          <p className="text-right text-xs text-slate-600 tabular-nums">
-            {formatCount(prompt.length)} / {formatCount(MAX_PROMPT_LENGTH)} characters
-          </p>
-        </div>
-        <ExamplePrompts onSelect={setPrompt} />
+    <form
+      onSubmit={handleSubmit}
+      className="grid min-w-0 gap-4 md:min-h-0 md:grid-rows-[var(--top)_1rem_minmax(0,1fr)] md:gap-0"
+    >
+      <Card title="Ask a question">
+        <textarea
+          aria-label="Question"
+          value={prompt}
+          onChange={(event) => { setPrompt(event.target.value); }}
+          maxLength={MAX_PROMPT_LENGTH}
+          rows={3}
+          placeholder="Type your question here"
+          className="min-h-20 w-full flex-1 resize-none rounded-md border border-slate-300 p-3 text-base focus:outline-2 focus:outline-teal-700"
+        />
+        <p className="mb-2 text-right text-xs text-slate-600 tabular-nums">
+          {formatCount(prompt.length)} / {formatCount(MAX_PROMPT_LENGTH)} characters
+        </p>
         <button
           type="submit"
           disabled={!canRun}
-          className="w-full cursor-pointer rounded-md bg-teal-700 px-6 py-2 font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+          className="w-full shrink-0 cursor-pointer rounded-md bg-teal-700 px-6 py-2 font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
         >
           {isRunning ? "Working" : "Ask"}
         </button>
-        <Disclosure summary="Settings: turn steps on or off">
-          <OptionToggles options={options} onChange={setOptions} />
-        </Disclosure>
-      </form>
-    </Card>
+      </Card>
+      {divider}
+      <Card title="Examples and settings">
+        <div className="space-y-4">
+          <ExamplePrompts onSelect={setPrompt} />
+          <Disclosure summary="Settings: turn steps on or off">
+            <OptionToggles options={options} onChange={setOptions} />
+          </Disclosure>
+        </div>
+      </Card>
+    </form>
   );
 }

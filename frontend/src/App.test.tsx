@@ -21,6 +21,7 @@ function runPrompt(prompt: string): void {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   queryReply = () => json(modelResponse);
   fetchMock.mockReset();
   fetchMock.mockImplementation((path) => {
@@ -148,6 +149,32 @@ describe("App", () => {
 
     const totals = screen.getByRole("tab", { name: "Totals", selected: true });
     expect(document.activeElement).toBe(totals);
+  });
+
+  it("resizes a block, remembers its size and resets it", () => {
+    const divider = () => screen.getByRole("separator", { name: "Resize the left side" });
+    const { unmount } = render(<App />);
+    fireEvent.keyDown(divider(), { key: "ArrowRight" });
+    expect(divider().getAttribute("aria-valuenow")).toBe("34");
+
+    unmount();
+    render(<App />);
+    expect(divider().getAttribute("aria-valuenow")).toBe("34");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    expect(divider().getAttribute("aria-valuenow")).toBe("32");
+  });
+
+  it.each([
+    ["not JSON", "32"],
+    ['{"left": 500, "top": "tall"}', "75"],
+  ])("handles invalid saved sizes: %s", (saved, expectedLeft) => {
+    localStorage.setItem("optiroute-layout", saved);
+    render(<App />);
+    const size = (name: string) =>
+      screen.getByRole("separator", { name }).getAttribute("aria-valuenow");
+    expect(size("Resize the left side")).toBe(expectedLeft);
+    expect(size("Resize the question block")).toBe("45");
   });
 
   it("clears the cache and reports the backend's count", async () => {

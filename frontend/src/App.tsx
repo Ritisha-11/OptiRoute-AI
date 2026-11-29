@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 import { fetchHealth, fetchMetrics } from "./api/client";
 import type { QueryRequest } from "./api/types";
+import { Divider } from "./components/Divider";
 import { HealthIndicator } from "./components/HealthIndicator";
 import { Pipeline } from "./components/Pipeline";
 import { QueryForm } from "./components/QueryForm";
 import { QueryOutcome } from "./components/QueryOutcome";
 import { SessionTotals } from "./components/SessionTotals";
 import { Tabs } from "./components/Tabs";
+import { DEFAULT_SIZES, useLayoutSizes } from "./hooks/useLayoutSizes";
 import { usePolledResource } from "./hooks/usePolledResource";
 import { useQueryRunner } from "./hooks/useQueryRunner";
 
@@ -15,6 +17,7 @@ type TabId = "answer" | "steps" | "totals";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("answer");
+  const { sizes, update } = useLayoutSizes();
   const health = usePolledResource(fetchHealth);
   const metrics = usePolledResource(fetchMetrics);
   const { state, run } = useQueryRunner(() => {
@@ -27,6 +30,8 @@ export function App() {
     void run(query);
   }
 
+  const sizeVariables = { "--left": `${sizes.left}%`, "--top": `${sizes.top}%` } as CSSProperties;
+
   const steps =
     state.status === "success" ? (
       <Pipeline response={state.response} options={state.options} />
@@ -37,25 +42,56 @@ export function App() {
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900 md:h-dvh">
       <header className="shrink-0 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
           <h1 className="text-lg font-semibold">OptiRoute AI</h1>
-          <HealthIndicator health={health} />
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => { update(DEFAULT_SIZES); }}
+              className="hidden cursor-pointer rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 md:block"
+            >
+              Reset layout
+            </button>
+            <HealthIndicator health={health} />
+          </div>
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-6xl gap-4 p-4 md:min-h-0 md:flex-1 md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <div className="min-w-0 md:overflow-y-auto">
-          <QueryForm isRunning={state.status === "loading"} onRun={handleRun} />
+      <main className="flex flex-col p-4 md:min-h-0 md:flex-1">
+        <div
+          style={sizeVariables}
+          className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[var(--left)_1rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:gap-0"
+        >
+          <QueryForm
+            isRunning={state.status === "loading"}
+            onRun={handleRun}
+            divider={
+              <Divider
+                orientation="horizontal"
+                label="Resize the question block"
+                size={sizes.top}
+                onResize={(top) => { update({ ...sizes, top }); }}
+                onReset={() => { update({ ...sizes, top: DEFAULT_SIZES.top }); }}
+              />
+            }
+          />
+          <Divider
+            orientation="vertical"
+            label="Resize the left side"
+            size={sizes.left}
+            onResize={(left) => { update({ ...sizes, left }); }}
+            onReset={() => { update({ ...sizes, left: DEFAULT_SIZES.left }); }}
+          />
+          <Tabs
+            label="Results"
+            activeId={activeTab}
+            onChange={setActiveTab}
+            tabs={[
+              { id: "answer", label: "Answer", content: <QueryOutcome state={state} /> },
+              { id: "steps", label: "Steps", content: steps },
+              { id: "totals", label: "Totals", content: <SessionTotals metrics={metrics} /> },
+            ]}
+          />
         </div>
-        <Tabs
-          label="Results"
-          activeId={activeTab}
-          onChange={setActiveTab}
-          tabs={[
-            { id: "answer", label: "Answer", content: <QueryOutcome state={state} /> },
-            { id: "steps", label: "Steps", content: steps },
-            { id: "totals", label: "Totals", content: <SessionTotals metrics={metrics} /> },
-          ]}
-        />
       </main>
     </div>
   );
