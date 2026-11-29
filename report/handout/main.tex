@@ -1,0 +1,223 @@
+\documentclass[10pt,a4paper]{extarticle}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,top=1.6cm,bottom=1.7cm,left=1.7cm,right=1.7cm,footskip=0.65cm]{geometry}
+\usepackage{graphicx,xcolor,array,tabularx,ragged2e,enumitem,titlesec,eso-pic,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks,pdftitle={OptiRoute AI: Summary and Demonstration}]{hyperref}
+\definecolor{accent}{HTML}{0F766E}
+\definecolor{tint}{HTML}{E6F4F2}
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=0.6pt] ([xshift=0.95cm,yshift=0.85cm]current page.south west) rectangle ([xshift=-0.95cm,yshift=-0.85cm]current page.north east);
+  \end{tikzpicture}}
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\setlist[itemize]{leftmargin=1.1em, itemsep=2.5pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2.5pt, topsep=2pt, parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcommand{\finding}[1]{\par\smallskip\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par\smallskip}
+% Title, module, screenshot, what we did, what happened, what it shows
+\newcommand{\demo}[6]{%
+  \par\noindent\begin{minipage}{\textwidth}
+  {\bfseries\color{accent}#1}\hfill{\small\itshape Module: #2}\par\vspace{3pt}
+  \begin{minipage}[t]{0.635\textwidth}\vspace{0pt}\includegraphics[width=\linewidth]{figures/#3.png}\end{minipage}\hfill
+  \begin{minipage}[t]{0.34\textwidth}\vspace{0pt}\RaggedRight
+    \textbf{What we did:} #4\par\vspace{3pt}
+    \textbf{What happened:} #5\par\vspace{3pt}
+    \textbf{What it shows:} #6
+  \end{minipage}
+  \end{minipage}\par}
+\begin{document}
+\sloppy
+
+\begin{minipage}[c]{0.24\textwidth}\includegraphics[width=3.9cm]{../latex/figures/ramaiah-logo.png}\end{minipage}%
+\begin{minipage}[c]{0.76\textwidth}\raggedleft
+{\LARGE\bfseries\color{accent} OptiRoute AI}\par\vspace{4pt}
+{\bfseries An Intelligent Prompt Optimization and Energy-Aware LLM Inference Framework}\par
+Prompt Engineering (CSAEC510), 20-mark component\par
+{\small Krish Kumar Sharma (1MS25CS408) \quad Ritisha (1MS24CS230)}
+\end{minipage}
+\vspace{3pt}\hrule
+
+\section{Question}
+Can prompt optimization, caching and model routing together reduce energy use in Large Language
+Models (LLMs), while keeping accuracy within a 10-point margin? We built a working system that runs
+two local LLMs and tested it.
+
+\section{How it works}
+\begin{center}
+\begin{tikzpicture}[node distance=0.36cm, box/.style={draw=accent, fill=tint, rounded corners=2pt,
+  font=\footnotesize, align=center, minimum height=0.95cm, inner xsep=4pt}, flow/.style={-{Stealth}, semithick}]
+\node[box] (q) {Question};
+\node[box, right=of q] (o) {Prompt\\optimizer};
+\node[box, right=of o] (c) {Semantic\\cache};
+\node[box, right=of c] (r) {Router};
+\node[box, right=of r] (s) {Prompt\\strategy};
+\node[box, right=of s] (m) {Small or\\large model};
+\node[box, right=of m] (v) {Answer\\validator};
+\node[box, right=of v] (a) {Answer\\and usage};
+\foreach \x/\y in {q/o,o/c,c/r,r/s,s/m,m/v,v/a} \draw[flow] (\x) -- (\y);
+\draw[flow] (c.south) -- ++(0,-0.32) -| node[pos=0.25, below, font=\footnotesize] {match found: reuse the saved answer} (a.south);
+\end{tikzpicture}
+\end{center}
+\vspace{-5pt}
+\begin{itemize}
+\item \textbf{Prompt optimizer:} removes filler and repeated sentences with the same wording, and rejects a shorter prompt if its checks find lost details.
+\item \textbf{Semantic cache:} uses embeddings to find similar questions. Unless the prompt is identical, the large model checks the match.
+\item \textbf{Router and prompt strategy:} machine learning predicts whether the small model will fail. The small model is asked for a direct answer, and the large model is asked to work step by step.
+\item \textbf{Answer validator:} flags answers that are empty, cut off, unsure or repetitive. If a small-model answer is flagged, the large model tries again.
+\end{itemize}
+
+\section{How we tested it}
+\begin{itemize}
+\item \textbf{720 runs:} 9 versions answered the same 80 questions. We tested the full system, 3 simpler options, and 5 versions with one module turned off.
+\item \textbf{Rules set in advance:} we set the success rules before the test and tuned the system on 100 separate questions. The versions took turns to reduce the effect of the laptop heating up, but this does not remove it.
+\end{itemize}
+
+\section{Results}
+\begin{minipage}[t]{0.53\textwidth}\vspace{0pt}\small
+\begin{tabularx}{\linewidth}{|Y|R{1.25cm}|R{1.1cm}|R{1.35cm}|}
+\hline
+\textbf{Version} & \textbf{Correct (of 80)} & \textbf{Mean time (s)} & \textbf{Energy (Wh, est.)} \\ \hline
+Large model only & 68 & 9.82 & 4.43 \\ \hline
+Large model, told to be concise & 63 & 4.96 & 2.24 \\ \hline
+Small model, told to be concise & 35 & 0.62 & 0.27 \\ \hline
+\textbf{Full OptiRoute AI} & 67 & 11.70 & 5.26 \\ \hline
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}\vspace{0pt}
+\begin{itemize}
+\item \textbf{Energy rule: failed.} The full system used 18.9\% more energy than the large model alone.
+\item \textbf{Accuracy rule: passed.} Accuracy was 83.8\%, compared with 85.0\%.
+\item \textbf{Cache:} 12 of 16 reworded questions matched, with 0 wrong matches.
+\end{itemize}
+\end{minipage}
+
+\finding{\textbf{Main finding:} the full system did not save energy, so the goal was not met. Each
+optimization step has its own cost. The largest extra cost we found was the prompt strategy, which
+led to longer answers. Turning it off used 17.9\%
+less energy than the full system, with 1 fewer correct answer.}
+
+\section{Key points}
+\begin{itemize}
+\item \textbf{Our contribution:} a working system and a test of each module's effect. Combining these methods is not a new idea.
+\item \textbf{Prompt engineering lesson:} how we ask for an answer can matter more than shortening the prompt. The optimizer removed only 0.10\% of the test prompt tokens.
+\item \textbf{Main limits:} the 80 test questions were written by AI, and no human has checked the answers. We used one laptop and one test run, and the energy values are estimates. Semantic redundancy detection was planned but not built.
+\item \textbf{AI use:} Claude (Anthropic) made the detailed design decisions, wrote the code, ran the evaluation and prepared this handout. A separate AI agent wrote the questions and answers. Section 11 of the full report has more details.
+\end{itemize}
+\vfill
+{\small \textbf{Code and full report:} \url{https://github.com/Ritisha-11/OptiRoute-AI} \hfill Demonstration and observations: pages 2--4}
+
+\newpage
+{\Large\bfseries\color{accent} Demonstration}\par
+These screenshots show the app running with the real models. Each demo was run once, so its time and
+energy values are examples, not test results. Times may include loading a model.
+\vspace{8pt}
+
+\demo{Demo 1: A new question}{Router and prompt strategy}{new}
+{Cleared the saved answers, then asked ``What is photosynthesis?''}
+{The router estimated a 0.48 chance that the small model would fail. This was at or above the 0.30 threshold, so the large model answered step by step. It took 15.2 s, 387 tokens and an estimated 0.0856 Wh.}
+{A new answer from the large model can be slow, even for a short question.}
+
+\vspace{20pt}
+\demo{Demo 2: The same question, reworded}{Semantic cache}{cached}
+{Asked ``Can you explain what photosynthesis is?''}
+{The app reused the saved answer. It took 865 ms, 105 tokens and an estimated 0.00485 Wh. The one model call checked the match.}
+{A matching question can be much faster to answer. The energy includes the cost of checking the match.}
+
+\vspace{20pt}
+\demo{Demo 3: How the cache matched the question}{Semantic cache}{steps}
+{Opened \textbf{Steps} for Demo 2, then \textbf{Details} beside the cache.}
+{The similarity was 0.951, above the 0.55 threshold. The large model then confirmed the match.}
+{Similarity alone is not enough. On the practice questions, a cache using only similarity made wrong matches at every threshold we tried.}
+
+\newpage
+\demo{Demo 4: An easy question}{Router}{small}
+{Asked which item sinks in water and is attracted to a magnet. This was one of the practice questions.}
+{The router estimated a 0.18 chance of failure, below the 0.30 threshold. The small model chose C, an iron nail, which is correct. It took 2.4 s and an estimated 0.013 Wh.}
+{Some easy questions can use the small model. In the full test, the router sent it 12 questions and it got 8 right. The large model alone got 10 of them right.}
+
+\vspace{16pt}
+\demo{Demo 5: A wordy question}{Prompt optimizer}{wordy}
+{Asked a polite, repetitive question about Python lists and tuples.}
+{The prompt went from 79 to 46 tokens, with a similarity of 0.974. Two sentences with similar meanings stayed, and the new wording is not perfect.}
+{Rules can remove filler. They do not detect different sentences with the same meaning. This is why semantic redundancy detection is future work. The saving here is much larger than the 0.10\% in the full test.}
+
+\vspace{16pt}
+\demo{Demo 6: A long reasoning question}{Answer validator}{flagged}
+{Asked when and where two trains would meet.}
+{The answer reached the 768-token output limit and was flagged as cut off and repetitive. It took 34.6 s and an estimated 0.195 Wh.}
+{The cut-off warning is useful. The repetition check has a known bug: it can count formatting lines, such as \texttt{\$\$}, as repeated text, so that warning may be wrong.}
+
+\newpage
+{\Large\bfseries\color{accent} Observations}\par
+Unlike the demos, these results come from the 720-run test. Energy values are estimates.
+
+\section{1. The goal was not met}
+\begin{tabularx}{\textwidth}{|Y|p{5.4cm}|p{5.5cm}|p{1.5cm}|}
+\hline
+\textbf{Full system compared with} & \textbf{Change in accuracy (95\% interval)} & \textbf{Energy used (95\% interval)} & \textbf{Goal met?} \\ \hline
+Large model only & $-$1.2 points ($-$7.8 to +5.1) & 18.9\% more (2.9\% to 41.4\% more) & \textbf{No} \\ \hline
+Large model, told to be concise & +5.0 points ($-$4.7 to +15.0) & 135.5\% more (82.2\% to 210.6\% more) & \textbf{No} \\ \hline
+\end{tabularx}
+
+\textbf{Accuracy rule:} the lower end of the interval must be above $-$10 points. The full system
+passed in both comparisons. \textbf{Energy rule:} the whole interval must show a saving. The full
+system failed in both. The intervals do not include errors in the power measurements.
+
+\section{2. What changed when we turned off each module}
+\begin{minipage}[t]{0.55\textwidth}\vspace{0pt}
+\begin{tabularx}{\linewidth}{|Y|R{2.75cm}|R{2.35cm}|}
+\hline
+\textbf{Module turned off} & \textbf{Energy compared with full system} & \textbf{Change in correct answers} \\ \hline
+Prompt optimizer & $-$0.6\% & +1 \\ \hline
+Semantic cache & $-$3.9\% & 0 \\ \hline
+Router & +1.9\% & +2 \\ \hline
+Prompt strategy & $-$17.9\% & $-$1 \\ \hline
+Answer validator & $-$1.4\% & 0 \\ \hline
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}\vspace{0pt}\RaggedRight
+A negative energy value means that the system used \textbf{less} energy without the module. These
+comparisons do not prove that a module caused the difference.
+
+The full system and the version without the validator gave the same 80 answers, but their energy
+estimates differed by 1.4\%. Small
+differences may therefore be due to timing.
+\end{minipage}
+
+\section{3. Possible reasons}
+We studied these after seeing the results, so they are not proven causes.
+\begin{itemize}
+\item \textbf{Longer answers:} on the 56 questions that the full system answered with the large model, it wrote 13,238 output tokens. The large model alone wrote 10,712 on the same questions.
+\item \textbf{Cache checks have a cost:} the system made 26 checks to find 12 matches. It used 4.1\% more energy than the version without the cache. One reused answer was wrong because the saved answer was already wrong.
+\item \textbf{The small model was less accurate:} on all 80 questions, it was 43.8\% accurate, compared with 85.0\% for the large model.
+\item \textbf{Little to shorten:} the optimizer shortened 6 of 80 prompts and removed 0.10\% of prompt tokens.
+\item \textbf{The validator did not trigger any retries:} it flagged 10 of 68 new answers, but only 3 were wrong. It missed 9 other wrong answers. All the flagged answers came from the large model. The formatting bug alone caused 8 of the 10 flags.
+\end{itemize}
+
+\section{4. A simple prompt used much less energy}
+Telling the large model to be concise used \textbf{49.5\% less energy} than
+using it without that instruction, but it gave 5 fewer correct answers.
+The accuracy change was $-$6.2 points ($-$15.2 to +2.4), so we cannot show that accuracy stayed within the 10-point
+margin. We did not plan this comparison before the test.
+
+\section{5. What we learned}
+\begin{enumerate}
+\item \textbf{Test the whole system:} the cache made correct matches, but we found no overall energy saving.
+\item \textbf{Control the length of answers:} longer answers can outweigh savings from shorter prompts.
+\item \textbf{Compare with simple options:} a one-line instruction used much less energy, but may have reduced accuracy.
+\end{enumerate}
+
+\section{6. Future work}
+Use step-by-step prompts only when they are likely to help, and limit answer length. Fix the
+validator. Add semantic redundancy detection without losing important details. Test cheaper cache
+checks and a stronger small model. Use \textbf{new, human-checked questions}, repeat the test and
+measure energy with a power meter.
+
+\end{document}
