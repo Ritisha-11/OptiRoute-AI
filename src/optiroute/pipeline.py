@@ -24,6 +24,7 @@ class PipelineOptions:
     strategy: bool = True
     validate: bool = True
     default_tier: Tier = "large"
+    fixed_strategy: Strategy = "none"
 
 
 @dataclass(frozen=True)
@@ -84,13 +85,13 @@ class Pipeline:
         decision = self._router.route(text) if options.route or options.strategy else None
         tier = decision.tier if decision and options.route else options.default_tier
         strategy: Strategy = (
-            strategy_for(decision.tier) if decision and options.strategy else "none"
+            strategy_for(decision.tier) if decision and options.strategy else options.fixed_strategy
         )
         calls = [(tier, self._generate(tier, text, strategy, instruction))]
         validation = validate(calls[-1][1]) if options.validate else None
         escalated = bool(options.route and tier == "small" and validation and not validation.passed)
         if escalated:
-            strategy = "step_by_step" if options.strategy else "none"
+            strategy = "step_by_step" if options.strategy else options.fixed_strategy
             calls.append(("large", self._generate("large", text, strategy, instruction)))
             validation = validate(calls[-1][1])
 
@@ -162,7 +163,7 @@ class Pipeline:
         )
 
 
-def build_pipeline(settings: Settings) -> Pipeline:
+def build_pipeline(settings: Settings, router: Router | None = None) -> Pipeline:
     embedder = SentenceEmbedder(settings)
     return Pipeline(
         settings=settings,
@@ -171,6 +172,6 @@ def build_pipeline(settings: Settings) -> Pipeline:
             embedder, load_token_counter(settings), settings.min_optimization_similarity
         ),
         cache=SemanticCache(embedder, settings.cache_threshold, settings.cache_candidates),
-        router=LearnedRouter.load(ROUTER_PATH, settings.router_threshold),
+        router=router or LearnedRouter.load(ROUTER_PATH, settings.router_threshold),
         power=PowerProfile.load(POWER_PATH),
     )

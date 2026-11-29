@@ -60,6 +60,14 @@ def test_strategy_follows_difficulty_even_when_routing_is_off(
     assert (result.source, result.strategy, result.routing) == ("large", "direct", None)
 
 
+def test_fixed_strategy_is_used_only_when_adaptive_strategy_is_off(
+    pipeline: Pipeline, llm: FakeLLM
+) -> None:
+    options = PipelineOptions(False, False, False, False, False, fixed_strategy="direct")
+    assert pipeline.run("Name a river", options).strategy == "direct"
+    assert "concisely" in llm.calls[0][2]
+
+
 @pytest.mark.parametrize(
     ("generation", "passed"),
     [
