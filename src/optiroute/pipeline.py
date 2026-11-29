@@ -51,6 +51,7 @@ class PipelineResult:
     strategy: Strategy
     validation: ValidationResult | None
     escalated: bool
+    stored: bool
     metrics: QueryMetrics
 
 
@@ -109,7 +110,8 @@ class Pipeline:
         answer = calls[-1][1].text
         # A bad answer must never be reused, even when validation is turned off.
         final_check = validation or validate(calls[-1][1])
-        if options.cache and final_check.passed:
+        stored = options.cache and final_check.passed
+        if stored:
             self.cache.store(text, answer)
         return self._result(
             start,
@@ -123,6 +125,7 @@ class Pipeline:
             strategy=strategy,
             validation=validation,
             escalated=escalated,
+            stored=stored,
         )
 
     def _generate(
@@ -144,6 +147,7 @@ class Pipeline:
         strategy: Strategy = "none",
         validation: ValidationResult | None = None,
         escalated: bool = False,
+        stored: bool = False,
     ) -> PipelineResult:
         return PipelineResult(
             answer=answer,
@@ -155,6 +159,7 @@ class Pipeline:
             strategy=strategy,
             validation=validation,
             escalated=escalated,
+            stored=stored,
             metrics=self._metrics(calls, time.perf_counter() - start),
         )
 
@@ -175,17 +180,27 @@ class Pipeline:
         )
 
 
-def build_pipeline(settings: Settings, router: Router | None = None) -> Pipeline:
+def build_pipelines(settings: Settings, count: int, router: Router | None = None) -> list[Pipeline]:
+    """Build pipelines that share every component except the cache."""
     embedder = SentenceEmbedder(settings)
-    return Pipeline(
-        settings=settings,
-        llm=OllamaClient(settings),
-        optimizer=PromptOptimizer(
-            embedder,
-            load_token_counter(settings),
-            settings.min_optimization_similarity,
-        ),
-        cache=SemanticCache(embedder, settings.cache_threshold, settings.cache_candidates),
-        router=router or LearnedRouter.load(ROUTER_PATH, settings.router_threshold),
-        power=PowerProfile.load(POWER_PATH),
+    llm = OllamaClient(settings)
+    optimizer = PromptOptimizer(
+        embedder, load_token_counter(settings), settings.min_optimization_similarity
     )
+    shared_router = router or LearnedRouter.load(ROUTER_PATH, settings.router_threshold)
+    power = PowerProfile.load(POWER_PATH)
+    return [
+        Pipeline(
+            settings=settings,
+            llm=llm,
+            optimizer=optimizer,
+            cache=SemanticCache(embedder, settings.cache_threshold, settings.cache_candidates),
+            router=shared_router,
+            power=power,
+        )
+        for _ in range(count)
+    ]
+
+
+def build_pipeline(settings: Settings, router: Router | None = None) -> Pipeline:
+    return build_pipelines(settings, 1, router)[0]

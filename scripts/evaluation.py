@@ -26,7 +26,7 @@ ANSWER_INSTRUCTION = (
 _ANSWER_LINE = re.compile(r"answer\s*[:=]\s*(.+)", re.IGNORECASE)
 _NUMBER = re.compile(r"-?\d+(?:,\d{3})*(?:\.\d+)?|-?\.\d+")
 _FRACTION = re.compile(r"(-?\d+)\s*/\s*(\d+)")
-_PACKAGES = ("codecarbon", "faiss-cpu", "numpy", "scikit-learn", "sentence-transformers", "torch")
+_PACKAGES = ("codecarbon", "numpy", "scikit-learn", "sentence-transformers", "torch")
 
 
 @dataclass(frozen=True)

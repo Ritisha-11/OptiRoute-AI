@@ -1,8 +1,10 @@
+from itertools import pairwise
 from typing import Literal
 
 import pytest
 
 from evaluation import Record, is_correct
+from run_test import CONFIGS, schedule
 
 
 def _record(
@@ -53,3 +55,13 @@ def test_choice_grading(reply: str, correct: bool) -> None:
 )  # fmt: skip
 def test_text_grading(reply: str, correct: bool) -> None:
     assert is_correct(_record("text", ["nile"]), reply) is correct
+
+
+def test_schedule_covers_everything_once_in_order_without_repeating_a_question() -> None:
+    order = schedule(80)
+    assert len(order) == len(set(order)) == 80 * len(CONFIGS)
+    for name in CONFIGS:
+        assert [position for system, position in order if system == name] == list(range(80))
+    assert all(first[1] != second[1] for first, second in pairwise(order))
+    first_systems = {order[start][0] for start in range(0, len(order), 10 * len(CONFIGS))}
+    assert len(first_systems) == 8

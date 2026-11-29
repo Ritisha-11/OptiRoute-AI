@@ -16,15 +16,18 @@ QUALITY_MARGIN = 0.10
 
 
 def load_rows(name: str) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = json.loads((RESULTS_DIR / "test" / f"{name}.json").read_text())[
-        "rows"
-    ]
-    return rows
+    """Return one row per test question, in dataset order."""
+    lines = (RESULTS_DIR / "test" / "runs.jsonl").read_text().splitlines()
+    rows = [row for row in map(json.loads, lines) if row["config"] == name]
+    by_id = {row["id"]: row for row in rows}
+    expected = [record.id for record in load_records("test")]
+    if len(rows) != len(expected) or set(by_id) != set(expected):
+        raise ValueError(f"{name} does not have exactly one row per test question")
+    return [by_id[record_id] for record_id in expected]
 
 
 def describe(name: str) -> dict[str, Any]:
-    run = json.loads((RESULTS_DIR / "test" / f"{name}.json").read_text())
-    rows = run["rows"]
+    rows = load_rows(name)
     records = {record.id: record for record in load_records("test")}
     metrics = [row["metrics"] for row in rows]
     hits = [row for row in rows if row["source"] == "cache"]
@@ -47,8 +50,6 @@ def describe(name: str) -> dict[str, Any]:
         "mean_latency_s": mean(m["latency_ms"] for m in metrics) / 1000,
         "mean_overhead_ms": mean(m["overhead_ms"] for m in metrics),
         "energy_wh": sum(m["energy_wh"] for m in metrics),
-        "codecarbon_wh": run["codecarbon"]["energy_wh"],
-        "codecarbon_gpu_w": run["codecarbon"]["gpu_power_w"],
     }
 
 
@@ -64,8 +65,6 @@ def question_families(ids: list[str]) -> list[list[int]]:
 def compare(name: str, baseline: str) -> dict[str, Any]:
     """Return paired bootstrap 95% intervals for accuracy change and energy saving."""
     ours, theirs = load_rows(name), load_rows(baseline)
-    if [row["id"] for row in ours] != [row["id"] for row in theirs]:
-        raise ValueError(f"{name} and {baseline} cover different questions")
 
     def column(rows: list[dict[str, Any]], *keys: str) -> NDArray[np.float64]:
         values = rows
@@ -100,8 +99,8 @@ def to_markdown(summary: dict[str, Any]) -> str:
     lines = [
         "| Configuration | Accuracy | Input tokens | Output tokens | Model calls "
         "| Large answers | Cache hits (wrong) | Latency (s) | Overhead (ms) "
-        "| Energy (Wh, est.) | CodeCarbon (Wh) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Energy (Wh, est.) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for name, row in summary["configurations"].items():
         lines.append(
@@ -109,7 +108,7 @@ def to_markdown(summary: dict[str, Any]) -> str:
             f"| {row['output_tokens']} | {row['model_calls']} | {row['large_answers']} "
             f"| {row['cache_hits']} ({row['wrong_cache_answers']}) "
             f"| {row['mean_latency_s']:.2f} | {row['mean_overhead_ms']:.1f} "
-            f"| {row['energy_wh']:.2f} | {row['codecarbon_wh']:.2f} |"
+            f"| {row['energy_wh']:.2f} |"
         )
     lines += [
         "",

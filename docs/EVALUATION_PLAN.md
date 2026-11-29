@@ -24,7 +24,9 @@ tuning. An AI agent wrote both files without seeing the system's code. See `eval
 | `no_optimize`, `no_cache`, `no_route`, `no_strategy`, `no_validate` | `full` with one stage off |
 
 Every system gets the same answer-format instruction, temperature 0, seed 42, and a limit of 768
-output tokens. The cache starts empty for each system. Both models are loaded before timing starts.
+output tokens. Each system has its own cache, which starts empty. All systems answer the questions in file order,
+in blocks of 10, and the system order rotates in each block. Five minutes of warm-up on development
+questions come before timing starts. If the run stops, it resumes where it left off.
 A prompt may be retried only when Ollama fails, up to three attempts in total.
 
 ## Tuning rules (development data only)
@@ -63,7 +65,7 @@ way. The single-stage ablations are descriptive: no significance claims are made
   measured while that model runs continuously (`config/power_profile.json`). Overhead is counted
   at idle power. The sensor refreshes about once a minute, too slowly to measure single questions.
   The bootstrap interval does not include calibration error.
-- **Energy (CodeCarbon):** reported for comparison. In a check on this Mac, CodeCarbon had no
+- **Energy (CodeCarbon):** its mean power is compared with the sensor in each calibration block. In a check on this Mac, CodeCarbon had no
   direct power source, used its CPU-load estimate, and reported 0 W for the GPU that runs the
   models. It therefore mostly tracks elapsed time and is not used for any decision.
 
@@ -87,3 +89,17 @@ All changes were made before any system was run on the test set:
    removed facts that some questions depend on. Run
    `scripts/background_experiment.py` to reproduce `results/dev/background_experiment.json`. Its
    savings are measured without the optimizer's final safety checks, so they are an upper bound.
+
+5. FAISS was replaced with exact NumPy cosine search, the same calculation as the flat FAISS index.
+   FAISS and torch each loaded OpenMP, which aborted Python and stopped the first development run
+   after 9 of 300 answers. Those partial answers are not used.
+6. The test was going to run one system after another. On this fanless laptop, `qwen3:8b` fell from
+   about 21 to 13 tokens per second in a short check under sustained use, most likely from heat, so
+   system order would have affected the results. That check was run by hand and not saved. Systems
+   now rotate in blocks of 10 questions after a warm-up. Block order reduces this effect but does
+   not remove it.
+7. The first power calibration measured the small model and then the large model as the laptop
+   warmed up. It is invalid and unused, but is kept in
+   `results/dev/power_invalid_first_attempt.json`. The new one warms the laptop up, then measures
+   small, large, large, small. CodeCarbon is now compared with the sensor during calibration,
+   because rotating systems cannot each have their own tracker.

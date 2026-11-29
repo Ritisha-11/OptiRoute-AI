@@ -75,6 +75,7 @@ class SessionTotals:
 def serialize(result: PipelineResult) -> dict[str, Any]:
     body = asdict(result)
     escalated = body.pop("escalated")
+    del body["stored"]
     if body["cache"]:
         del body["cache"]["answer"]
     if body["validation"]:

@@ -7,7 +7,6 @@ requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
 dependencies = [
     "codecarbon>=3.0",
-    "faiss-cpu>=1.9",
     "fastapi>=0.115",
     "httpx>=0.27",
     "joblib>=1.4",
@@ -45,7 +44,7 @@ explicit_package_bases = true
 files = ["src", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["codecarbon.*", "faiss.*", "joblib.*", "sklearn.*", "sentence_transformers.*"]
+module = ["codecarbon.*", "joblib.*", "sklearn.*", "sentence_transformers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
