@@ -10,6 +10,8 @@ from run_test import CONFIGS
 from summarize import compare, load_rows
 
 Row = dict[str, Any]
+# The same limit as the validator.
+REPEAT_LIMIT = 4
 
 
 def question_key(record: Record) -> str:
@@ -74,6 +76,15 @@ def compare_repeats(first: list[Row], second: list[Row]) -> dict[str, Any]:
     }
 
 
+def repeats_only_formatting(row: Row) -> bool:
+    """Return whether only lines without letters or digits, such as `$$`, caused the flag."""
+    lines = Counter(line.strip() for line in row["answer"].splitlines() if line.strip())
+    repeated = [line for line, count in lines.items() if count >= REPEAT_LIMIT]
+    return row["validation"]["issues"] == ["the answer repeats itself"] and not any(
+        character.isalnum() for line in repeated for character in line
+    )
+
+
 def describe_validation(rows: list[Row]) -> dict[str, int]:
     """Count flagged final answers, how many were wrong, and wrong answers it missed."""
     checked = [row for row in rows if row["validation"] is not None]
@@ -82,6 +93,13 @@ def describe_validation(rows: list[Row]) -> dict[str, int]:
         "checked": len(checked),
         "flagged": len(flagged),
         "flagged_and_wrong": sum(not row["correct"] for row in flagged),
+        "flagged_only_for_formatting": sum(repeats_only_formatting(row) for row in flagged),
+        "flagged_only_for_formatting_and_correct": sum(
+            repeats_only_formatting(row) and row["correct"] for row in flagged
+        ),
+        "flagged_as_cut_off": sum(
+            "cut off" in " ".join(row["validation"]["issues"]) for row in flagged
+        ),
         "flagged_large_answers": sum(row["source"] == "large" for row in flagged),
         "wrong_but_not_flagged": sum(
             not row["correct"] and row["validation"]["passed"] for row in checked

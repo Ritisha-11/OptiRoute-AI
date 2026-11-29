@@ -149,6 +149,9 @@
       "checked": 0,
       "flagged": 0,
       "flagged_and_wrong": 0,
+      "flagged_only_for_formatting": 0,
+      "flagged_only_for_formatting_and_correct": 0,
+      "flagged_as_cut_off": 0,
       "flagged_large_answers": 0,
       "wrong_but_not_flagged": 0,
       "escalated": 0
@@ -157,6 +160,9 @@
       "checked": 0,
       "flagged": 0,
       "flagged_and_wrong": 0,
+      "flagged_only_for_formatting": 0,
+      "flagged_only_for_formatting_and_correct": 0,
+      "flagged_as_cut_off": 0,
       "flagged_large_answers": 0,
       "wrong_but_not_flagged": 0,
       "escalated": 0
@@ -165,6 +171,9 @@
       "checked": 0,
       "flagged": 0,
       "flagged_and_wrong": 0,
+      "flagged_only_for_formatting": 0,
+      "flagged_only_for_formatting_and_correct": 0,
+      "flagged_as_cut_off": 0,
       "flagged_large_answers": 0,
       "wrong_but_not_flagged": 0,
       "escalated": 0
@@ -173,6 +182,9 @@
       "checked": 68,
       "flagged": 10,
       "flagged_and_wrong": 3,
+      "flagged_only_for_formatting": 8,
+      "flagged_only_for_formatting_and_correct": 7,
+      "flagged_as_cut_off": 2,
       "flagged_large_answers": 10,
       "wrong_but_not_flagged": 9,
       "escalated": 0
@@ -181,6 +193,9 @@
       "checked": 68,
       "flagged": 10,
       "flagged_and_wrong": 3,
+      "flagged_only_for_formatting": 8,
+      "flagged_only_for_formatting_and_correct": 7,
+      "flagged_as_cut_off": 2,
       "flagged_large_answers": 10,
       "wrong_but_not_flagged": 8,
       "escalated": 0
@@ -189,6 +204,9 @@
       "checked": 80,
       "flagged": 10,
       "flagged_and_wrong": 3,
+      "flagged_only_for_formatting": 8,
+      "flagged_only_for_formatting_and_correct": 7,
+      "flagged_as_cut_off": 2,
       "flagged_large_answers": 10,
       "wrong_but_not_flagged": 10,
       "escalated": 0
@@ -197,6 +215,9 @@
       "checked": 68,
       "flagged": 10,
       "flagged_and_wrong": 3,
+      "flagged_only_for_formatting": 8,
+      "flagged_only_for_formatting_and_correct": 7,
+      "flagged_as_cut_off": 2,
       "flagged_large_answers": 10,
       "wrong_but_not_flagged": 7,
       "escalated": 0
@@ -205,6 +226,9 @@
       "checked": 67,
       "flagged": 8,
       "flagged_and_wrong": 3,
+      "flagged_only_for_formatting": 6,
+      "flagged_only_for_formatting_and_correct": 5,
+      "flagged_as_cut_off": 2,
       "flagged_large_answers": 8,
       "wrong_but_not_flagged": 9,
       "escalated": 0
@@ -213,6 +237,9 @@
       "checked": 0,
       "flagged": 0,
       "flagged_and_wrong": 0,
+      "flagged_only_for_formatting": 0,
+      "flagged_only_for_formatting_and_correct": 0,
+      "flagged_as_cut_off": 0,
       "flagged_large_answers": 0,
       "wrong_but_not_flagged": 0,
       "escalated": 0
