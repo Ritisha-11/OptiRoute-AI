@@ -1,0 +1,71 @@
+# Evaluation plan
+
+This plan is committed before any system is run on the test set. Any later change is listed under
+"Deviations" with its reason.
+
+## Question
+
+Does OptiRoute reduce energy use and computation compared with always using the large model,
+while keeping answer quality?
+
+## Data
+
+`eval/data/dev.jsonl` is the only data used for tuning. `eval/data/test.jsonl` is run once, after
+tuning. An AI agent wrote both files without seeing the system's code. See `eval/data/README.md`.
+
+## Systems
+
+| Name | Description |
+|---|---|
+| `large_plain` | Baseline: every question goes to the large model with no prompting strategy |
+| `large_direct` | Stronger baseline: the large model, told to answer concisely |
+| `small_direct` | The small model only, told to answer concisely |
+| `full` | All five stages on |
+| `no_optimize`, `no_cache`, `no_route`, `no_strategy`, `no_validate` | `full` with one stage off |
+
+Every system gets the same answer-format instruction, temperature 0, seed 42, and a limit of 768
+output tokens. The cache starts empty for each system. Both models are loaded before timing starts.
+A prompt may be retried only when Ollama fails, up to three attempts in total.
+
+## Tuning rules (development data only)
+
+- **Cache threshold:** from 0.60 to 0.99, choose the most correct hits with zero wrong hits. Break
+  ties with the higher threshold. The same rule is applied to a similarity-only cache for
+  comparison.
+- **Router:** logistic regression on eight prompt features, trained to predict when the small
+  model answers wrongly. From 0 to 1 in steps of 0.05, choose the highest threshold whose
+  cross-validated accuracy is at most 2 points below `large_plain`. If none qualifies, use 0,
+  which sends every question to the large model, and report that routing failed. Related questions
+  stay in the same fold. A classifier that uses only prompt length is the comparison.
+
+## Primary comparison
+
+`full` is compared with `large_plain` and with `large_direct`, paired by question, using 10,000
+bootstrap resamples (seed 0).
+
+- **Saves energy:** the 95% interval for the energy saving is entirely above zero.
+- **Quality within margin:** the lower end of the 95% interval for the accuracy change is above
+  -10 points. With 80 questions the interval is wide, so failing this rule means "not shown",
+  not "quality dropped".
+
+The objective is met against a baseline only if both rules hold. All results are reported either
+way. The single-stage ablations are descriptive: no significance claims are made for them.
+
+## Measurements
+
+- **Quality:** automatic grading of the final answer line against a known answer. This measures
+  correctness, not writing quality or intent.
+- **Tokens:** counts reported by Ollama for each model's own tokenizer. Prompt reduction uses the
+  Qwen3 tokenizer, before and after optimization.
+- **Latency and overhead:** wall-clock time per question. Overhead is the time outside model calls.
+- **Energy (main estimate):** each model's running time multiplied by the mean whole-laptop power
+  measured while that model runs continuously (`config/power_profile.json`). Overhead is counted
+  at idle power. The sensor refreshes about once a minute, too slowly to measure single questions.
+  The bootstrap interval does not include calibration error.
+- **Energy (CodeCarbon):** reported for comparison. In a check on this Mac, CodeCarbon had no
+  direct power source, used its CPU-load estimate, and reported 0 W for the GPU that runs the
+  models. It therefore mostly tracks elapsed time and is not used for any decision.
+
+## Deviations
+
+None at the time of this commit.
