@@ -33,6 +33,10 @@ def test_number_grading_handles_thousands_and_currency() -> None:
     assert is_correct(_record("number", 1250), "**Answer: $1,250.00**")
 
 
+def test_text_grading_matches_equivalent_accents() -> None:
+    assert is_correct(_record("text", ["caf\u00e9"]), "Answer: Cafe\u0301")
+
+
 @pytest.mark.parametrize(
     ("reply", "correct"),
     [("Answer: B", True), ("Answer: (b) Paris", True), ("Answer: A, not B", False),

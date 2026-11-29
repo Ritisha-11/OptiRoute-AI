@@ -5,6 +5,7 @@ import json
 import platform
 import re
 import subprocess
+import unicodedata
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -47,7 +48,13 @@ def load_records(split: Literal["dev", "test"]) -> list[Record]:
 
 def is_correct(record: Record, reply: str) -> bool:
     """Grade the last answer line, or the last non-empty line if there is none."""
-    plain = reply.replace("*", "").replace("$", "").replace("−", "-").replace("’", "'")
+    plain = (
+        unicodedata.normalize("NFC", reply)
+        .replace("*", "")
+        .replace("$", "")
+        .replace("−", "-")
+        .replace("’", "'")
+    )
     found = _ANSWER_LINE.findall(plain)
     lines = [line for line in plain.splitlines() if line.strip()]
     final = (found or lines or [""])[-1].strip()
@@ -58,6 +65,7 @@ def is_correct(record: Record, reply: str) -> bool:
         return letter is not None and letter.group(1).upper() == record.answer
     accepted = record.answer if isinstance(record.answer, list) else [str(record.answer)]
     text = final.lower()
+    accepted = [unicodedata.normalize("NFC", option) for option in accepted]
     return any(re.search(rf"(?<!\w){re.escape(option)}(?!\w)", text) for option in accepted)
 
 

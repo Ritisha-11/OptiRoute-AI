@@ -68,4 +68,9 @@ way. The single-stage ablations are descriptive: no significance claims are made
 
 ## Deviations
 
-None at the time of this commit.
+Both changes were made before any system was run on the test set:
+
+1. The bootstrap resamples each base question together with its paraphrases and near misses,
+   instead of resampling single questions. These questions depend on each other, so the original
+   method would have made the intervals too narrow.
+2. Grading converts text to Unicode NFC, so that accented answers match.

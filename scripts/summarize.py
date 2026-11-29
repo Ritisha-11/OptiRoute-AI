@@ -51,6 +51,15 @@ def describe(name: str) -> dict[str, Any]:
     }
 
 
+def question_families(ids: list[str]) -> list[list[int]]:
+    """Group the positions of each base question with its paraphrases and near misses."""
+    refs = {record.id: record.ref or record.id for record in load_records("test")}
+    families: dict[str, list[int]] = {}
+    for position, record_id in enumerate(ids):
+        families.setdefault(refs[record_id], []).append(position)
+    return list(families.values())
+
+
 def compare(name: str, baseline: str) -> dict[str, Any]:
     """Return paired bootstrap 95% intervals for accuracy change and energy saving."""
     ours, theirs = load_rows(name), load_rows(baseline)
@@ -65,9 +74,15 @@ def compare(name: str, baseline: str) -> dict[str, Any]:
 
     accuracy = column(ours, "correct") - column(theirs, "correct")
     energy, base_energy = (column(r, "metrics", "energy_wh") for r in (ours, theirs))
-    picks = np.random.default_rng(0).integers(0, len(ours), size=(RESAMPLES, len(ours)))
-    accuracy_samples = accuracy[picks].mean(axis=1)
-    saving_samples = 1 - energy[picks].sum(axis=1) / base_energy[picks].sum(axis=1)
+    families = question_families([row["id"] for row in ours])
+    picks = np.random.default_rng(0).integers(0, len(families), size=(RESAMPLES, len(families)))
+
+    def resample(values: NDArray[np.float64]) -> NDArray[np.float64]:
+        totals = np.array([values[family].sum() for family in families])
+        return np.asarray(totals[picks].sum(axis=1), dtype=np.float64)
+
+    accuracy_samples = resample(accuracy) / resample(np.ones(len(ours)))
+    saving_samples = 1 - resample(energy) / resample(base_energy)
     accuracy_interval = np.percentile(accuracy_samples, [2.5, 97.5]).tolist()
     saving_interval = np.percentile(saving_samples, [2.5, 97.5]).tolist()
     return {
