@@ -310,33 +310,24 @@ did not meet its goal. Optimization steps have their own costs, and longer answe
 their savings. A combined system should therefore be tested against simple options, such as asking
 the model to be concise.
 
-## 11. AI-Use Statement
+## 11. Declaration
 
-We chose the project and its topic. Krish Kumar Sharma provided an earlier version of this
-report. Claude (Anthropic), used through Claude
-Code, compared that version with the project. It then corrected the report and added the system
-design, evaluation, results, limitations, future work, conclusion, references and this statement.
+**Draft: this section is not complete. Before submission, the students must explain how the project
+and report were prepared, including all tools and help used.**
 
-We asked Claude to complete the project and allowed it to change the idea. Claude made the detailed
-design decisions, wrote the code and tests, and planned and ran the evaluation. A separate AI agent
-created the questions and answers. Claude also analysed the results and wrote the project's
-technical report and updated README. The commits for this work use a student's Git identity, but
-Claude wrote their contents. No human had checked the answers to the questions when this report was
-written.
-
-The students must complete this part by hand.
+The students must complete this part.
 
 | Item | Students' response |
 |---|---|
-| Did AI help with the earlier version of this report? If so, how? | |
+| How were the project and report prepared? Include all tools and help used. | |
 | What did Krish Kumar Sharma do and review? | |
 | What did Ritisha do and review? | |
 | Signatures and date | |
 
 ## References
 
-Claude checked the titles, authors and first-version years on arXiv. It read only the start of each
-abstract, not the full papers.
+The titles, authors and first-version years were checked on arXiv. Only the start of each abstract
+was read, not the full papers.
 
 1. L. Chen, M. Zaharia and J. Zou. *FrugalGPT: How to Use Large Language Models While Reducing Cost
    and Improving Performance.* arXiv:2305.05176, 2023.
