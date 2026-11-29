@@ -1,0 +1,94 @@
+{
+  "sweep": [
+    {
+      "cutoff": 0.0,
+      "before": 10862,
+      "after": 10816,
+      "saving": 0.004234947523476307
+    },
+    {
+      "cutoff": 0.1,
+      "before": 10862,
+      "after": 10782,
+      "saving": 0.007365126127784949
+    },
+    {
+      "cutoff": 0.2,
+      "before": 10862,
+      "after": 10675,
+      "saving": 0.017215982323697254
+    },
+    {
+      "cutoff": 0.3,
+      "before": 10862,
+      "after": 10598,
+      "saving": 0.024304916221690287
+    },
+    {
+      "cutoff": 0.4,
+      "before": 10862,
+      "after": 10573,
+      "saving": 0.02660651813662307
+    },
+    {
+      "cutoff": 1.1,
+      "before": 10862,
+      "after": 10539,
+      "saving": 0.029736696740931712
+    }
+  ],
+  "example_cutoff": 0.3,
+  "examples": {
+    "dev-013": {
+      "before": "Dry flour has just spilled on your dark wool coat. What should you try first?\nA) Soak the coat in hot water\nB) Brush the flour off while it is dry\nC) Press the flour in with an iron\nD) Rub it in with a wet cloth",
+      "after": "What should you try first?\nA) Soak the coat in hot water\nB) Brush the flour off while it is dry\nC) Press the flour in with an iron\nD) Rub it in with a wet cloth"
+    },
+    "dev-041": {
+      "before": "I'm writing a puzzle page for the parish newsletter, and the vicar has told me off before for printing one that didn't work, so here I am checking. There are three characters, Zed, Yara and Xan. Each of them is either a knight, and everything a knight says is true, or else a knave, and everything a knave says is false. Nobody is a mixture. You get to hear one line from each. Zed claims that Yara is a knave. Yara claims that Xan is a knight. Xan, who likes the sound of his own voice, claims that he, Zed and Yara are all the same type. I drew little helmets on them, but that isn't a clue. Which of them are knights?\n\nA) Zed and nobody else\nB) Yara and nobody else\nC) Xan and nobody else\nD) Both Yara and Xan, but not Zed",
+      "after": "I'm writing a puzzle page for the parish newsletter, and the vicar has told me off before for printing one that didn't work, so here I am checking. There are three characters, Zed, Yara and Xan. Each of them is either a knight, and everything a knight says is true, or else a knave, and everything a knave says is false. You get to hear one line from each. Zed claims that Yara is a knave. Yara claims that Xan is a knight. Xan, who likes the sound of his own voice, claims that he, Zed and Yara are all the same type. I drew little helmets on them, but that isn't a clue. Which of them are knights?\n\nA) Zed and nobody else\nB) Yara and nobody else\nC) Xan and nobody else\nD) Both Yara and Xan, but not Zed"
+    }
+  },
+  "provenance": {
+    "created_at": "2026-11-29T17:07:29.923825+00:00",
+    "git_commit": "5840a4d634b90e86219de43c8df5ecb7b98c3eb8",
+    "uncommitted_code_changes": false,
+    "settings": {
+      "small_model": "llama3.2:latest",
+      "large_model": "qwen3:8b",
+      "ollama_url": "http://localhost:11434",
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "tokenizer_model": "Qwen/Qwen3-8B",
+      "tokenizer_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "max_output_tokens": 768,
+      "context_tokens": 4096,
+      "seed": 42,
+      "request_timeout_s": 180.0,
+      "min_optimization_similarity": 0.85,
+      "cache_threshold": 0.6,
+      "cache_candidates": 2,
+      "router_threshold": 0.5
+    },
+    "model_digests": {
+      "llama3.2:latest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "qwen3:8b": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
+    },
+    "data_sha256": {
+      "dev.jsonl": "cbab79bf6fcec5626f95ed5d3ba83a6557b9383063f64352b31a43326e4089e8",
+      "test.jsonl": "67b60d2ca83c762aa65e3863ac71496a9b16557f816633e465440bf98a403b2d"
+    },
+    "ollama": "0.22.1",
+    "python": "3.12.14",
+    "packages": {
+      "codecarbon": "3.3.3",
+      "faiss-cpu": "1.16.0",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "sentence-transformers": "6.3.0",
+      "torch": "2.15.0"
+    },
+    "machine": "Apple M5",
+    "macos": "27.2.1",
+    "power_source": "Now drawing from 'Battery Power'"
+  }
+}
