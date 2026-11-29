@@ -1,0 +1,66 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.4cm,footskip=1.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array,tabularx,longtable,xltabular}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{eso-pic}
+\usepackage{tocloft}
+\usepackage{needspace}
+\usepackage{ragged2e}
+\usepackage{xparse}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks,pdftitle={OptiRoute AI Project Report}]{hyperref}
+
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=0.6pt] ([xshift=1.4cm,yshift=1.3cm]current page.south west) rectangle ([xshift=-1.4cm,yshift=-1.3cm]current page.north east);
+  \end{tikzpicture}}
+
+\titleformat{\section}{\fontsize{16}{20}\selectfont\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{14}{17}\selectfont\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{8pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parindent}{0pt}
+\linespread{1.12}
+\widowpenalty=10000
+\clubpenalty=10000
+\captionsetup{labelsep=colon, font=normalsize}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\setlist{itemsep=2pt, topsep=4pt}
+
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsecleader}{\hfill}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{10pt}
+\setlength{\cftbeforesubsecskip}{4pt}
+\renewcommand{\cfttoctitlefont}{\fontsize{16}{20}\selectfont\bfseries}
+\renewcommand{\cftloftitlefont}{\fontsize{16}{20}\selectfont\bfseries}
+\renewcommand{\cftlottitlefont}{\fontsize{16}{20}\selectfont\bfseries}
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\setcounter{tocdepth}{2}
+
+% Sections follow on, so short ones do not leave mostly empty pages.
+\NewDocumentCommand{\newsection}{s m}{\Needspace{8\baselineskip}\IfBooleanTF{#1}{\phantomsection\section*{#2}}{\section{#2}}}
+
+\begin{document}
+\setlength{\JustifyingParindent}{0pt}
+\justifying
+\sloppy
+
+\input{frontmatter}
+\input{body}
+
+\end{document}

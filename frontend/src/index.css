@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #0a1120;
+  --color-panel: #111b2e;
+  --color-raised: #1b2942;
+  --color-line: #2a3b59;
+  --color-edge: #6479a0;
+  --color-ink: #e8eef8;
+  --color-muted: #a8b6cc;
+  --color-accent: #2dd4bf;
+  --color-accent-hover: #5eead4;
+  --color-accent-fill: #0d9488;
+  --color-warning: #fcd34d;
+  --color-danger: #fca5a5;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background-color: var(--color-page);
+  }
+}
+
+@layer components {
+  .answer > * + * {
+    @apply mt-3;
+  }
+
+  .answer :is(h3, h4, h5, h6) {
+    @apply font-semibold;
+  }
+
+  .answer ul {
+    @apply list-disc space-y-1 pl-6;
+  }
+
+  .answer ol {
+    @apply list-decimal space-y-1 pl-6;
+  }
+
+  .answer hr {
+    @apply border-line;
+  }
+
+  .answer code {
+    @apply rounded bg-raised px-1 text-sm;
+  }
+
+  .answer pre {
+    @apply overflow-x-auto rounded-md bg-raised p-3;
+  }
+
+  .answer .katex-display {
+    @apply overflow-x-auto overflow-y-hidden py-1;
+  }
+}

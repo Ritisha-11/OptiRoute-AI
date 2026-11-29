@@ -1,0 +1,42 @@
+{
+  "created_at": "2026-11-29T19:09:13.745371+00:00",
+  "git_commit": "d727887d4969cf488a2ac0724eb5282386fb6bb5",
+  "uncommitted_code_changes": false,
+  "settings": {
+    "small_model": "llama3.2:latest",
+    "large_model": "qwen3:8b",
+    "ollama_url": "http://localhost:11434",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "tokenizer_model": "Qwen/Qwen3-8B",
+    "tokenizer_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "max_output_tokens": 768,
+    "context_tokens": 4096,
+    "seed": 42,
+    "request_timeout_s": 180.0,
+    "min_optimization_similarity": 0.85,
+    "cache_threshold": 0.55,
+    "cache_candidates": 2,
+    "router_threshold": 0.3
+  },
+  "model_digests": {
+    "llama3.2:latest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "qwen3:8b": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
+  },
+  "data_sha256": {
+    "dev.jsonl": "cbab79bf6fcec5626f95ed5d3ba83a6557b9383063f64352b31a43326e4089e8",
+    "test.jsonl": "67b60d2ca83c762aa65e3863ac71496a9b16557f816633e465440bf98a403b2d"
+  },
+  "ollama": "0.22.1",
+  "python": "3.12.14",
+  "packages": {
+    "codecarbon": "3.3.3",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "sentence-transformers": "6.3.0",
+    "torch": "2.15.0"
+  },
+  "machine": "Apple M5",
+  "macos": "27.2.1",
+  "power_source": "Now drawing from 'AC Power'"
+}

@@ -1,0 +1,27 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.42cm,
+  box/.style={rectangle, draw, semithick, fill=white, font=\small, minimum height=0.8cm,
+    text width=5.6cm, align=center},
+  flow/.style={-{Stealth}, semithick}]
+\node[box, rounded corners=8pt] (q) {User question};
+\node[box, below=of q] (o) {Prompt optimizer};
+\node[box, below=of o] (c) {Semantic cache};
+\node[box, below=of c] (r) {Router and prompt strategy};
+\node[box, below=of r] (m) {Small or large model};
+\node[box, below=of m] (v) {Answer validator};
+\node[box, rounded corners=8pt, below=of v] (a) {Answer, usage and estimated energy};
+\draw[flow] (q) -- (o);
+\draw[flow] (o) -- (c);
+\draw[flow] (c) -- node[right, font=\footnotesize] {no match} (r);
+\draw[flow] (r) -- (m);
+\draw[flow] (m) -- (v);
+\draw[flow] (v) -- (a);
+\draw[flow] (c.east) -- ++(1.5,0) |- node[pos=0.25, right, font=\footnotesize, align=left]
+  {match found:\\reuse the answer} (a.east);
+\draw[flow] (v.west) -- ++(-1.5,0) |- node[pos=0.25, left, font=\footnotesize, align=right]
+  {small-model answer\\flagged: retry with\\the large model} (m.west);
+\end{tikzpicture}
+\caption{How OptiRoute AI answers a question with all modules on}
+\end{figure}

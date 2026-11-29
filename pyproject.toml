@@ -1,0 +1,52 @@
+[project]
+name = "optiroute"
+version = "0.1.0"
+description = "Prompt optimization and energy-aware LLM inference on local models"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "codecarbon>=3.0",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "joblib>=1.4",
+    "numpy>=1.26",
+    "pydantic>=2.8",
+    "scikit-learn>=1.5",
+    "sentence-transformers>=3.0",
+    "tokenizers>=0.20",
+    "uvicorn>=0.30",
+]
+
+[dependency-groups]
+dev = ["mypy>=1.11", "pytest>=8.3", "ruff>=0.6"]
+
+# Not installed as a package: macOS can mark the editable-install .pth file as hidden, and
+# Python then ignores it. The Makefile and pytest put src on the path instead.
+[tool.uv]
+package = false
+
+[tool.ruff]
+extend-exclude = ["frontend"]
+line-length = 100
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ANN", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["T20"]
+
+[tool.mypy]
+strict = true
+mypy_path = "src:tests:scripts"
+explicit_package_bases = true
+files = ["src", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["codecarbon.*", "joblib.*", "sklearn.*", "sentence_transformers.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts", "tests"]
