@@ -21,7 +21,7 @@ def test_query_response_matches_the_documented_contract(client: TestClient) -> N
         "answer", "source", "model", "optimization", "cache",
         "routing", "strategy", "validation", "metrics",
     }  # fmt: skip
-    assert set(body["cache"]) == {"hit", "similarity", "matched_prompt"}
+    assert set(body["cache"]) == {"hit", "similarity", "matched_prompt", "checks"}
     assert set(body["validation"]) == {"passed", "issues", "escalated"}
     assert set(body["metrics"]) == {
         "input_tokens", "output_tokens", "model_calls",

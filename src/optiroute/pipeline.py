@@ -9,6 +9,7 @@ from optiroute.config import POWER_PATH, ROUTER_PATH, Settings
 from optiroute.embeddings import SentenceEmbedder
 from optiroute.energy import PowerProfile
 from optiroute.llm import Generation, LLMClient, OllamaClient
+from optiroute.matching import compare_questions
 from optiroute.optimizer import OptimizationResult, PromptOptimizer
 from optiroute.router import LearnedRouter, Router, RoutingDecision, Tier
 from optiroute.strategy import Strategy, strategy_for, system_prompt
@@ -78,16 +79,26 @@ class Pipeline:
         start = time.perf_counter()
         optimization = self._optimizer.optimize(prompt) if options.optimize else None
         text = optimization.optimized if optimization else prompt
-        lookup = self.cache.lookup(text) if options.cache else None
+        calls: list[tuple[Tier, Generation]] = []
+
+        def same_question(stored: str, asked: str) -> bool:
+            # The small model rejected every paraphrase on the development data.
+            matches, check = compare_questions(self._llm, self._models["large"], stored, asked)
+            calls.append(("large", check))
+            return matches
+
+        lookup = self.cache.lookup(text, same_question) if options.cache else None
         if lookup and lookup.answer is not None:
-            return self._result(start, prompt, optimization, lookup, answer=lookup.answer, calls=[])
+            return self._result(
+                start, prompt, optimization, lookup, answer=lookup.answer, calls=calls
+            )
 
         decision = self._router.route(text) if options.route or options.strategy else None
         tier = decision.tier if decision and options.route else options.default_tier
         strategy: Strategy = (
             strategy_for(decision.tier) if decision and options.strategy else options.fixed_strategy
         )
-        calls = [(tier, self._generate(tier, text, strategy, instruction))]
+        calls.append((tier, self._generate(tier, text, strategy, instruction)))
         validation = validate(calls[-1][1]) if options.validate else None
         escalated = bool(options.route and tier == "small" and validation and not validation.passed)
         if escalated:
@@ -107,6 +118,7 @@ class Pipeline:
             lookup,
             answer=answer,
             calls=calls,
+            answered_by=calls[-1][0],
             routing=decision if options.route else None,
             strategy=strategy,
             validation=validation,
@@ -127,16 +139,16 @@ class Pipeline:
         *,
         answer: str,
         calls: list[tuple[Tier, Generation]],
+        answered_by: Tier | None = None,
         routing: RoutingDecision | None = None,
         strategy: Strategy = "none",
         validation: ValidationResult | None = None,
         escalated: bool = False,
     ) -> PipelineResult:
-        final_tier = calls[-1][0] if calls else None
         return PipelineResult(
             answer=answer,
-            source=final_tier or "cache",
-            model=self._models[final_tier] if final_tier else None,
+            source=answered_by or "cache",
+            model=self._models[answered_by] if answered_by else None,
             optimization=optimization or self._optimizer.unchanged(prompt),
             cache=lookup,
             routing=routing,
@@ -169,7 +181,9 @@ def build_pipeline(settings: Settings, router: Router | None = None) -> Pipeline
         settings=settings,
         llm=OllamaClient(settings),
         optimizer=PromptOptimizer(
-            embedder, load_token_counter(settings), settings.min_optimization_similarity
+            embedder,
+            load_token_counter(settings),
+            settings.min_optimization_similarity,
         ),
         cache=SemanticCache(embedder, settings.cache_threshold, settings.cache_candidates),
         router=router or LearnedRouter.load(ROUTER_PATH, settings.router_threshold),

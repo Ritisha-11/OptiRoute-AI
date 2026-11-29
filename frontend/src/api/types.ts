@@ -29,6 +29,7 @@ export interface CacheResult {
   hit: boolean;
   similarity: number | null;
   matched_prompt: string | null;
+  checks: number;
 }
 
 export interface Routing {

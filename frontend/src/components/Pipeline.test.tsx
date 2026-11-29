@@ -105,7 +105,7 @@ describe("Pipeline", () => {
   it("reports a lookup in an empty cache as a miss, not as skipped", () => {
     renderPipeline({
       ...modelResponse,
-      cache: { hit: false, similarity: null, matched_prompt: null },
+      cache: { hit: false, similarity: null, matched_prompt: null, checks: 0 },
     });
     expect(stage("Cache").textContent).toContain("Miss: the cache was empty.");
   });

@@ -19,6 +19,16 @@ def test_repeated_question_makes_no_second_model_call(pipeline: Pipeline, llm: F
     assert len(llm.calls) == 1
 
 
+def test_cache_check_cost_is_counted_on_hits_and_misses(pipeline: Pipeline, llm: FakeLLM) -> None:
+    pipeline.run("Name one very long river", PipelineOptions())
+    hit = pipeline.run("Name one very long old river", PipelineOptions())
+    assert (hit.source, hit.model, hit.metrics.model_calls) == ("cache", None, 1)
+    assert hit.metrics.input_tokens == 20
+    llm.questions_match = False
+    miss = pipeline.run("Name one very long deep river", PipelineOptions())
+    assert (miss.source, miss.metrics.model_calls) == ("small", 2)
+
+
 def test_rejected_small_answer_escalates_and_counts_both_calls(
     pipeline: Pipeline, llm: FakeLLM
 ) -> None:

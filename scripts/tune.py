@@ -15,11 +15,16 @@ from sklearn.preprocessing import StandardScaler
 
 from cache_replay import replay_cache
 from evaluation import RESULTS_DIR, Record, load_records, provenance, write_json
+from optiroute.cache import MatchCheck
 from optiroute.config import ROUTER_PATH, TUNED_PATH, Settings
 from optiroute.embeddings import SentenceEmbedder
+from optiroute.llm import OllamaClient
+from optiroute.matching import compare_questions
 from optiroute.router import prompt_features
 
-CACHE_THRESHOLDS = [round(0.60 + 0.01 * step, 2) for step in range(40)]
+CACHE_THRESHOLDS = [round(0.50 + 0.05 * step, 2) for step in range(10)]
+CHECKS_PATH = RESULTS_DIR / "dev" / "cache_checks.jsonl"
+CACHE_OFF = 1.01
 ROUTER_THRESHOLDS = [round(0.05 * step, 2) for step in range(21)]
 MAX_ACCURACY_LOSS = 0.02
 FOLDS = 5
@@ -33,6 +38,32 @@ def load_runs() -> dict[str, dict[str, dict[str, Any]]]:
     return runs
 
 
+class SavedChecker:
+    """Checks matches with the large model, saving each verdict so tuning can be resumed."""
+
+    def __init__(self, settings: Settings) -> None:
+        self._llm = OllamaClient(settings)
+        self._model = settings.large_model
+        self._verdicts: dict[tuple[str, str], bool] = {}
+        if CHECKS_PATH.exists():
+            for line in CHECKS_PATH.read_text().splitlines():
+                row = json.loads(line)
+                self._verdicts[row["stored"], row["asked"]] = row["same"]
+
+    def __call__(self, stored: str, asked: str) -> bool:
+        if (stored, asked) not in self._verdicts:
+            same, generation = compare_questions(self._llm, self._model, stored, asked)
+            self._verdicts[stored, asked] = same
+            row = {"stored": stored, "asked": asked, "same": same, "seconds": generation.seconds}
+            with CHECKS_PATH.open("a") as file:
+                file.write(json.dumps(row) + "\n")
+        return self._verdicts[stored, asked]
+
+
+def accept_all(stored: str, asked: str) -> bool:
+    return True
+
+
 def tune_cache(records: list[Record], texts: list[str], settings: Settings) -> dict[str, Any]:
     """Pick the most correct hits with no wrong hits; break ties with the higher threshold."""
     embedder = SentenceEmbedder(settings)
@@ -42,18 +73,24 @@ def tune_cache(records: list[Record], texts: list[str], settings: Settings) -> d
         def encode(self, batch: list[str]) -> NDArray[np.float32]:
             return np.stack([vectors[text] for text in batch])
 
-    replays = [
-        replay_cache(records, texts, Precomputed(), threshold, check_facts)
-        for check_facts in (True, False)
-        for threshold in CACHE_THRESHOLDS
-    ]
-    chosen = {}
-    for name, check_facts in (("with_detail_check", True), ("similarity_only", False)):
-        safe = [r for r in replays if r.check_facts is check_facts and r.wrong_hits == 0]
-        chosen[name] = (
-            asdict(max(safe, key=lambda r: (r.correct_hits, r.threshold))) if safe else None
-        )
-    return {"chosen": chosen, "sweep": [asdict(replay) for replay in replays]}
+    checkers: dict[str, MatchCheck] = {
+        "model_checked": SavedChecker(settings),
+        "similarity_only": accept_all,
+    }
+    chosen: dict[str, Any] = {}
+    sweeps: dict[str, Any] = {}
+    for name, checker in checkers.items():
+        replays = [
+            replay_cache(
+                records, texts, Precomputed(), threshold, settings.cache_candidates, checker
+            )
+            for threshold in CACHE_THRESHOLDS
+        ]
+        safe = [replay for replay in replays if replay.wrong_hits == 0 and replay.correct_hits]
+        best = max(safe, key=lambda r: (r.correct_hits, r.threshold), default=None)
+        chosen[name] = asdict(best) if best else None
+        sweeps[name] = [asdict(replay) for replay in replays]
+    return {"chosen": chosen, "sweep": sweeps}
 
 
 def tune_router(
@@ -113,13 +150,12 @@ def main() -> None:
     runs = load_runs()
     texts = [runs["small_direct"][record.id]["text"] for record in records]
     cache = tune_cache(records, texts, settings)
-    if cache["chosen"]["with_detail_check"] is None:
-        raise RuntimeError("no cache threshold avoids wrong hits on the development data")
     router, classifier = tune_router(records, texts, runs)
     ROUTER_PATH.parent.mkdir(exist_ok=True)
     joblib.dump(classifier, ROUTER_PATH)
+    checked = cache["chosen"]["model_checked"]
     tuned = {
-        "cache_threshold": cache["chosen"]["with_detail_check"]["threshold"],
+        "cache_threshold": checked["threshold"] if checked else CACHE_OFF,
         "router_threshold": router["chosen"]["threshold"],
     }
     write_json(TUNED_PATH, tuned)

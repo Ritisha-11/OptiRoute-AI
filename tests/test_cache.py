@@ -1,41 +1,52 @@
-import pytest
-
 from optiroute.cache import SemanticCache
 from optiroute.embeddings import Embedder
 
 
-def test_returns_answer_for_reworded_question(embedder: Embedder) -> None:
-    cache = SemanticCache(embedder, threshold=0.7)
-    cache.store("what is the capital city of France", "Paris")
-    lookup = cache.lookup("what is the capital of France")
-    assert lookup.hit
-    assert lookup.answer == "Paris"
+def accept(stored: str, asked: str) -> bool:
+    return True
 
 
-@pytest.mark.parametrize(
-    ("stored", "asked"),
-    [
-        ("How far does a car go in 3 hours", "How far does a car go in 4 hours"),
-        ("How far does a car go in three hours", "How far does a car go in four hours"),
-        ("Which planet is the largest of all", "Which planet is the smallest of all"),
-        ("Which of these animals can fly", "Which of these animals can not fly"),
-        ("What is the capital of France", "What is the capital of Spain"),
-    ],
-)
-def test_key_detail_check_blocks_near_misses(embedder: Embedder, stored: str, asked: str) -> None:
-    unchecked = SemanticCache(embedder, threshold=0.6, check_facts=False)
-    checked = SemanticCache(embedder, threshold=0.6)
-    for cache in (unchecked, checked):
-        cache.store(stored, "stored answer")
-    assert unchecked.lookup(asked).hit
-    assert not checked.lookup(asked).hit
+def reject(stored: str, asked: str) -> bool:
+    return False
 
 
-def test_lower_ranked_match_is_used_when_the_best_one_fails_the_check(embedder: Embedder) -> None:
+def test_checker_decides_whether_a_similar_question_is_a_hit(embedder: Embedder) -> None:
+    cache = SemanticCache(embedder, threshold=0.6)
+    cache.store("How far does a car go in 3 hours", "180 km")
+    asked = "How far does a car go in 4 hours"
+    accepted, rejected = cache.lookup(asked, accept), cache.lookup(asked, reject)
+    assert (accepted.hit, accepted.answer, accepted.checks) == (True, "180 km", 1)
+    assert (rejected.hit, rejected.answer, rejected.checks) == (False, None, 1)
+
+
+def test_identical_prompt_needs_no_check(embedder: Embedder) -> None:
+    cache = SemanticCache(embedder, threshold=0.6)
+    cache.store("Name a river", "Nile")
+    lookup = cache.lookup("Name a river", reject)
+    assert (lookup.hit, lookup.checks) == (True, 0)
+
+
+def test_dissimilar_question_is_not_checked(embedder: Embedder) -> None:
+    cache = SemanticCache(embedder, threshold=0.6)
+    cache.store("Name a long river", "Nile")
+    lookup = cache.lookup("How do volcanoes form", accept)
+    assert (lookup.hit, lookup.checks) == (False, 0)
+
+
+def test_second_candidate_is_tried_when_the_first_is_rejected(embedder: Embedder) -> None:
     cache = SemanticCache(embedder, threshold=0.5)
-    cache.store("add 3 and then add 4 apples to the box", "seven")
-    cache.store("now add 5 and then add 4 apples to the box", "nine")
-    assert cache.lookup("now add 3 and then add 4 apples to the box").answer == "seven"
+    cache.store("add some red apples to the box", "seven")
+    cache.store("now add some red apples to the big box", "nine")
+    asked = "now add some red apples to the box"
+    tried: list[str] = []
+
+    def accept_second(stored: str, _: str) -> bool:
+        tried.append(stored)
+        return len(tried) == 2
+
+    lookup = cache.lookup(asked, accept_second)
+    assert (lookup.hit, lookup.checks) == (True, 2)
+    assert lookup.matched_prompt == tried[1]
 
 
 def test_clear_empties_the_cache(embedder: Embedder) -> None:
@@ -43,4 +54,4 @@ def test_clear_empties_the_cache(embedder: Embedder) -> None:
     cache.store("name a river", "Nile")
     assert cache.clear() == 1
     assert len(cache) == 0
-    assert cache.lookup("name a river").similarity is None
+    assert cache.lookup("name a river", accept).similarity is None

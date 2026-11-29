@@ -38,6 +38,7 @@ def describe(name: str) -> dict[str, Any]:
         "model_calls": sum(m["model_calls"] for m in metrics),
         "large_answers": sum(row["source"] == "large" for row in rows),
         "escalations": sum(row["escalated"] for row in rows),
+        "cache_checks": sum(row["cache"]["checks"] for row in rows if row["cache"]),
         "cache_hits": len(hits),
         "cache_hits_on_paraphrases": sum(records[row["id"]].kind == "paraphrase" for row in hits),
         "wrong_cache_answers": sum(not row["correct"] for row in hits),

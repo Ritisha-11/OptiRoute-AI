@@ -97,17 +97,15 @@ _DIRECTIONS = frozenset(
 )
 _NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
 _WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?")
-_MID_SENTENCE_NAME = re.compile(r"(?<=[a-z,;] )[A-Z][A-Za-z]+")
 
 
 @dataclass(frozen=True)
 class KeyFacts:
-    """Details two questions must share to have the same answer."""
+    """Details a rewritten prompt must keep."""
 
     numbers: frozenset[str]
     negations: int
     directions: frozenset[str]
-    names: frozenset[str]
 
 
 def words(text: str) -> list[str]:
@@ -129,5 +127,4 @@ def key_facts(text: str) -> KeyFacts:
         numbers=frozenset(number_counts(text)),
         negations=negation_count(text),
         directions=frozenset(words(text)) & _DIRECTIONS,
-        names=frozenset(name.lower() for name in _MID_SENTENCE_NAME.findall(text)),
     )

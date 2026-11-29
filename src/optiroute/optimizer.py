@@ -84,7 +84,10 @@ def _drop_redundant_sentences(text: str) -> str:
 
 class PromptOptimizer:
     def __init__(
-        self, embedder: Embedder, count_tokens: TokenCounter, min_similarity: float
+        self,
+        embedder: Embedder,
+        count_tokens: TokenCounter,
+        min_similarity: float,
     ) -> None:
         self._embedder = embedder
         self._count_tokens = count_tokens

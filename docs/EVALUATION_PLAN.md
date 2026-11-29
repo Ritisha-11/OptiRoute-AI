@@ -29,9 +29,10 @@ A prompt may be retried only when Ollama fails, up to three attempts in total.
 
 ## Tuning rules (development data only)
 
-- **Cache threshold:** from 0.60 to 0.99, choose the most correct hits with zero wrong hits. Break
-  ties with the higher threshold. The same rule is applied to a similarity-only cache for
-  comparison.
+- **Cache threshold:** from 0.50 to 0.95 in steps of 0.05, choose the most correct hits with zero
+  wrong hits. Break ties with the higher threshold. If no threshold qualifies, the cache is turned
+  off (threshold 1.01) and reported as failed. The same rule is applied to a similarity-only cache
+  for comparison.
 - **Router:** logistic regression on eight prompt features, trained to predict when the small
   model answers wrongly. From 0 to 1 in steps of 0.05, choose the highest threshold whose
   cross-validated accuracy is at most 2 points below `large_plain`. If none qualifies, use 0,
@@ -68,9 +69,21 @@ way. The single-stage ablations are descriptive: no significance claims are made
 
 ## Deviations
 
-Both changes were made before any system was run on the test set:
+All changes were made before any system was run on the test set:
 
 1. The bootstrap resamples each base question together with its paraphrases and near misses,
    instead of resampling single questions. These questions depend on each other, so the original
    method would have made the intervals too narrow.
 2. Grading converts text to Unicode NFC, so that accented answers match.
+3. The first cache compared numbers, negations, directions and names. On the development data, no
+   threshold from 0.60 to 0.99 was free of wrong hits. It was replaced: the large model now
+   confirms up to two possible matches for each question, and every check counts towards tokens,
+   calls, latency and energy. On the 40 related development pairs, the large model accepted all 20
+   paraphrases and rejected all 20 near misses. The small model rejected every pair. The search
+   uses a coarser and lower range of thresholds because each new pair now needs a model call. These
+   first checks were run by hand and not saved; `results/dev/cache_checks.jsonl` holds the
+   verdicts used for tuning.
+4. Dropping background sentences by their similarity to the question was tried and rejected. It
+   removed facts that some questions depend on. Run
+   `scripts/background_experiment.py` to reproduce `results/dev/background_experiment.json`. Its
+   savings are measured without the optimizer's final safety checks, so they are an upper bound.

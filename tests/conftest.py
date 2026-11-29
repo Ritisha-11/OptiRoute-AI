@@ -29,11 +29,14 @@ class FakeLLM:
     replies: dict[str, Generation] = field(default_factory=dict)
     calls: list[tuple[str, str, str]] = field(default_factory=list)
     available: bool = True
+    questions_match: bool = True
 
     def generate(self, model: str, prompt: str, system: str) -> Generation:
         if not self.available:
             raise LLMUnavailableError("Ollama is unreachable")
         self.calls.append((model, prompt, system))
+        if prompt.startswith("Question 1:"):
+            return Generation("SAME" if self.questions_match else "DIFFERENT", 20, 1, 0.0, False)
         return self.replies.get(model, Generation(f"answer from {model}", 10, 5, 0.0, False))
 
     def available_models(self) -> set[str]:

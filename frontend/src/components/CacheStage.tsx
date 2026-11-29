@@ -25,6 +25,7 @@ export function CacheStage({ cache, enabled, source }: CacheStageProps) {
         items={[
           { label: "Similarity", value: formatScore(cache.similarity) },
           { label: "Matched prompt", value: cache.matched_prompt ?? DASH },
+          { label: "Match checks by the large model", value: String(cache.checks) },
         ]}
       />
     </Stage>

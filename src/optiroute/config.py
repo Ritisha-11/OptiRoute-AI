@@ -24,8 +24,8 @@ class Settings:
     seed: int = 42
     request_timeout_s: float = 180.0
     min_optimization_similarity: float = 0.85
-    cache_threshold: float = 0.90
-    cache_candidates: int = 5
+    cache_threshold: float = 0.60
+    cache_candidates: int = 2
     router_threshold: float = 0.5
 
 
