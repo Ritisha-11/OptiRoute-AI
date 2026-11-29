@@ -273,19 +273,6 @@ PYTHONPATH=src:scripts uv run python scripts/explore_test.py
 The raw test results are in `results/test/runs.jsonl`. The session file in the same folder records
 the settings, model versions, data hashes and software versions.
 
-## 12. AI-use disclosure
-
-**Draft: both students must review and correct this section before submission.**
-
-The students chose the project, and their repository already had a README describing the original
-proposal. The students should state here who wrote it and whether AI helped. They asked Claude
-(Anthropic), through Claude Code, to complete the project and allowed it to change the idea. Claude
-made the detailed design decisions and wrote the code and tests. It also wrote the evaluation plan,
-created the dataset using a separate AI agent, ran the experiments, analysed the results and wrote
-this report and the updated README. The commits that add this work use a student's Git identity,
-but Claude wrote their contents. No human has checked the dataset answers. The students are
-responsible for reviewing the work, following the course's AI rules and being able to explain it.
-
 ## References
 
 We checked these details on arXiv. Years are for the first arXiv version.
