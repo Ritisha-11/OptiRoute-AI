@@ -1,0 +1,112 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { App } from "./App";
+import { health, modelResponse, sessionMetrics } from "./test/fixtures";
+
+const fetchMock = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>();
+let queryReply: () => Promise<Response>;
+
+function json(body: unknown, status = 200): Promise<Response> {
+  return Promise.resolve(new Response(JSON.stringify(body), { status }));
+}
+
+function callsTo(path: string): number {
+  return fetchMock.mock.calls.filter(([calledPath]) => calledPath === path).length;
+}
+
+function runPrompt(prompt: string): void {
+  fireEvent.change(screen.getByRole("textbox", { name: "Prompt" }), { target: { value: prompt } });
+  fireEvent.click(screen.getByRole("button", { name: "Run" }));
+}
+
+beforeEach(() => {
+  queryReply = () => json(modelResponse);
+  fetchMock.mockReset();
+  fetchMock.mockImplementation((path) => {
+    switch (path) {
+      case "/api/query":
+        return queryReply();
+      case "/api/metrics":
+        return json(sessionMetrics);
+      case "/api/health":
+        return json(health);
+      case "/api/cache/clear":
+        return json({ cleared: 5 });
+      default:
+        return Promise.reject(new Error(`Unexpected request to ${path}`));
+    }
+  });
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+describe("App", () => {
+  it("sends the prompt with the chosen options, then refreshes the totals", async () => {
+    render(<App />);
+    await screen.findByText("Ready");
+    const metricsCallsBefore = callsTo("/api/metrics");
+
+    fireEvent.click(screen.getByRole("switch", { name: "Cache" }));
+    runPrompt("Explain lists");
+
+    await screen.findByText(modelResponse.answer);
+    const queryCall = fetchMock.mock.calls.find(([path]) => path === "/api/query");
+    expect(JSON.parse(queryCall?.[1]?.body as string)).toEqual({
+      prompt: "Explain lists",
+      options: { optimize: true, cache: false, route: true, strategy: true, validate: true },
+    });
+    await waitFor(() => { expect(callsTo("/api/metrics")).toBe(metricsCallsBefore + 1); });
+  });
+
+  it("blocks a second run while loading", async () => {
+    let finish: (response: Response) => void = () => undefined;
+    queryReply = () => new Promise((resolve) => { finish = resolve; });
+    render(<App />);
+    runPrompt("Explain lists");
+
+    await screen.findByText(/This can take 30 seconds/);
+    expect(screen.getByRole("button", { name: "Running" })).toHaveProperty("disabled", true);
+
+    finish(await json(modelResponse));
+    await screen.findByText(modelResponse.answer);
+    expect(screen.queryByText(/This can take 30 seconds/)).toBeNull();
+  });
+
+  it("renders HTML in the answer as plain text", async () => {
+    const answer = '<img src="x" alt="injected"><b>bold</b>';
+    queryReply = () => json({ ...modelResponse, answer });
+    render(<App />);
+    runPrompt("Explain lists");
+
+    await screen.findByText(answer);
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it.each([
+    [422, "Invalid request"],
+    [503, "Model not available"],
+    [502, "Backend not running"],
+  ])("shows a clear error for status %i", async (status, title) => {
+    queryReply = () => json({ detail: "details" }, status);
+    render(<App />);
+    runPrompt("Explain lists");
+
+    expect((await screen.findByRole("alert")).textContent).toContain(title);
+  });
+
+  it("shows dashes instead of totals when the backend is not running", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<App />);
+
+    await screen.findByText("Backend not running");
+    await screen.findByText(/Totals could not be loaded/);
+    expect(screen.getAllByText("—")).toHaveLength(Object.keys(sessionMetrics).length);
+  });
+
+  it("clears the cache and reports the backend's count", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Clear cache" }));
+
+    await screen.findByText("Cache entries cleared: 5");
+  });
+});
