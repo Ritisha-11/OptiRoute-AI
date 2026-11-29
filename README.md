@@ -30,7 +30,7 @@ needed both an energy saving and quality within the margin, so it was not met.
   We found this after the test and left it unchanged so the code matches what we tested.
 
 The test used 80 synthetic, AI-written questions on one laptop, and energy is an estimate. The
-[project report](docs/REPORT.md) covers the method, all nine systems, limits and AI use.
+[project report](docs/REPORT.md) covers the method, all nine systems and their limits.
 
 ## Screenshots
 
