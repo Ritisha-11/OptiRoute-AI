@@ -230,16 +230,18 @@ instruction saved energy, but possibly at a cost in accuracy. We did not plan th
   Calibration had just created `config/power_profile.json` there, which could explain this. The
   list of changed files was not saved, so we cannot confirm it. The test record has no such
   changes.
-- We checked the running interface at laptop size and checked only its layout at phone size. We
-  tested the small-model route and the error shown when Ollama is offline through the API, not the
-  interface. We did not test keyboard use, screen readers or a real phone.
+- After redesigning the interface, we ran new, cached and flagged answers at laptop size, and
+  checked only the layout at phone size. We tested running with all steps off and the message shown
+  when the backend is offline only in the earlier design. We tested the small-model route and the
+  error returned when Ollama is offline only through the API. We did not test keyboard use, screen readers or a real phone.
 
 ## 9. Changes from the plan
 
 [The evaluation plan](EVALUATION_PLAN.md#deviations) lists seven changes made before the test. They
 include the model-checked cache, the new power calibration and the rotating blocks. We have not
 changed the pipeline, settings or test data since the test. The analysis in section 6 was added
-afterwards.
+afterwards. We also redesigned the web interface after the test to make it easier to understand.
+The test ran the pipeline directly, without the interface, so this does not affect the results.
 
 ## 10. Future work
 

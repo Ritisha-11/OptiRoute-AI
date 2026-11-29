@@ -17,8 +17,12 @@ export function formatScore(value: number | null | undefined): string {
   return format(value, { maximumFractionDigits: 3 });
 }
 
-export function formatMilliseconds(value: number | null | undefined): string {
-  return format(value, { maximumFractionDigits: 1 }, " ms");
+/** Uses seconds from one second upwards. */
+export function formatDuration(milliseconds: number | null | undefined): string {
+  if (milliseconds && milliseconds >= 1000) {
+    return format(milliseconds / 1000, { maximumFractionDigits: 1 }, " s");
+  }
+  return format(milliseconds, { maximumFractionDigits: 0 }, " ms");
 }
 
 /** Significant digits, because fixed decimals would show a tiny energy value as zero. */

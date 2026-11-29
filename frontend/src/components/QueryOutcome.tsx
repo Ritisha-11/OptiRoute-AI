@@ -1,6 +1,7 @@
 import type { QueryState } from "../hooks/useQueryRunner";
 import { Answer } from "./Answer";
 import { ErrorMessage } from "./ErrorMessage";
+import { HowItWorks } from "./HowItWorks";
 import { LoadingMessage } from "./LoadingMessage";
 import { Pipeline } from "./Pipeline";
 
@@ -11,7 +12,7 @@ interface QueryOutcomeProps {
 export function QueryOutcome({ state }: QueryOutcomeProps) {
   switch (state.status) {
     case "idle":
-      return null;
+      return <HowItWorks />;
     case "loading":
       return <LoadingMessage />;
     case "error":

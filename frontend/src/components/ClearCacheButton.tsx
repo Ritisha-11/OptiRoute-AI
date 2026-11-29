@@ -16,10 +16,10 @@ export function ClearCacheButton({ onCleared }: ClearCacheButtonProps) {
     setMessage("");
     try {
       const { cleared } = await clearCache();
-      setMessage(`Cache entries cleared: ${cleared}`);
+      setMessage(`Saved answers cleared: ${cleared}`);
       onCleared();
     } catch (error) {
-      setMessage(`Could not clear the cache. ${toApiError(error).message}`);
+      setMessage(`Could not clear the saved answers. ${toApiError(error).message}`);
     } finally {
       setIsClearing(false);
     }
@@ -31,9 +31,9 @@ export function ClearCacheButton({ onCleared }: ClearCacheButtonProps) {
         type="button"
         disabled={isClearing}
         onClick={() => void handleClick()}
-        className="w-full cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
+        className="w-full cursor-pointer sm:w-auto rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-500"
       >
-        Clear cache
+        Clear saved answers
       </button>
       <p role="status" className="text-sm text-slate-700">
         {message}

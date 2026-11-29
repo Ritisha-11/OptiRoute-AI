@@ -17,20 +17,19 @@ export function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <h1 className="text-xl font-semibold">OptiRoute AI</h1>
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+          <div>
+            <h1 className="text-xl font-semibold">OptiRoute AI</h1>
+            <p className="text-sm text-slate-600">Ask a question and see how it was answered</p>
+          </div>
           <HealthIndicator health={health} />
         </div>
       </header>
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <main className="min-w-0 space-y-6">
-          <QueryForm isRunning={state.status === "loading"} onRun={(query) => void run(query)} />
-          <QueryOutcome state={state} />
-        </main>
-        <aside>
-          <SessionTotals metrics={metrics} />
-        </aside>
-      </div>
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
+        <QueryForm isRunning={state.status === "loading"} onRun={(query) => void run(query)} />
+        <QueryOutcome state={state} />
+        <SessionTotals metrics={metrics} />
+      </main>
     </div>
   );
 }

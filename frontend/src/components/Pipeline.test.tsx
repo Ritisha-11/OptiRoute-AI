@@ -36,11 +36,11 @@ describe("Pipeline", () => {
     renderPipeline(modelResponse);
     const titles = screen.getAllByRole("heading", { level: 3 }).map((node) => node.textContent);
     expect(titles).toEqual([
-      "Optimization",
-      "Cache",
-      "Routing + Strategy",
-      "Validation",
-      "Monitoring",
+      "1. Prompt optimizer",
+      "2. Semantic cache",
+      "3. Router and prompt strategy",
+      "4. Answer validator",
+      "5. Usage and energy",
     ]);
   });
 
@@ -48,6 +48,7 @@ describe("Pipeline", () => {
     renderPipeline(modelResponse);
     const original = screen.getByText("Original prompt").closest("div");
     const optimized = screen.getByText("Optimized prompt").closest("div");
+    within(stage("1. Prompt optimizer")).getByText("Shortened your prompt from 60 to 41 tokens.");
     expect(original?.textContent).toContain("60 tokensPlease kindly explain lists");
     expect(optimized?.textContent).toContain("41 tokensExplain lists");
   });
@@ -61,26 +62,26 @@ describe("Pipeline", () => {
         reason: "similarity is below the threshold",
       },
     });
-    within(stage("Optimization")).getByText(
-      "Rewrite rejected: similarity is below the threshold",
+    within(stage("1. Prompt optimizer")).getByText(
+      "Kept your original prompt because similarity is below the threshold.",
     );
-    within(stage("Optimization")).getByText("Prompt used (unchanged)");
+    within(stage("1. Prompt optimizer")).getByText("Prompt used (unchanged)");
   });
 
   it("on a cache hit, shows the match and explains the later skipped stages", () => {
     renderPipeline(cacheHitResponse);
-    within(stage("Cache")).getByText("Hit: a stored answer was reused.");
-    within(stage("Cache")).getByText("What is a list?");
-    within(stage("Cache")).getByText("0.97");
-    expect(stage("Routing + Strategy").textContent).toContain(
-      "Strategy: Skipped: the answer came from the cache.",
+    within(stage("2. Semantic cache")).getByText("Reused a saved answer to a matching question.");
+    within(stage("2. Semantic cache")).getByText("What is a list?");
+    within(stage("2. Semantic cache")).getByText("0.97");
+    expect(stage("3. Router and prompt strategy").textContent).toContain(
+      "Not needed: a saved answer was reused.",
     );
-    within(stage("Validation")).getByText("Skipped: the answer came from the cache.");
+    within(stage("4. Answer validator")).getByText("Not needed: a saved answer was reused.");
   });
 
   it("shows missing energy as a dash and labels it estimated", () => {
     renderPipeline(cacheHitResponse);
-    const energy = within(stage("Monitoring")).getByText("Energy (estimated)");
+    const energy = within(stage("5. Usage and energy")).getByText("Energy (estimated)");
     expect(energy.nextElementSibling?.textContent).toBe(DASH);
   });
 
@@ -96,10 +97,10 @@ describe("Pipeline", () => {
       },
       allOff,
     );
-    for (const title of ["Optimization", "Cache", "Routing + Strategy", "Validation"]) {
-      expect(stage(title).textContent).toContain("Skipped: turned off for this query.");
+    for (const title of ["1. Prompt optimizer", "2. Semantic cache", "3. Router and prompt strategy", "4. Answer validator"]) {
+      expect(stage(title).textContent).toContain("Turned off in Settings.");
     }
-    expect(screen.queryByText(/rejected/)).toBeNull();
+    expect(screen.queryByText(/because/)).toBeNull();
   });
 
   it("reports a lookup in an empty cache as a miss, not as skipped", () => {
@@ -107,7 +108,7 @@ describe("Pipeline", () => {
       ...modelResponse,
       cache: { hit: false, similarity: null, matched_prompt: null, checks: 0 },
     });
-    expect(stage("Cache").textContent).toContain("Miss: the cache was empty.");
+    expect(stage("2. Semantic cache").textContent).toContain("There were no saved answers yet.");
   });
 
   it("shows validation issues and escalation", () => {
@@ -116,8 +117,8 @@ describe("Pipeline", () => {
       source: "large",
       validation: { passed: false, issues: ["Answer is too short"], escalated: true },
     });
-    within(stage("Validation")).getByText("Did not pass.");
-    within(stage("Validation")).getByText("Answer is too short");
-    within(stage("Validation")).getByText("Yes");
+    within(stage("4. Answer validator")).getByText("Found a possible problem. This check can be wrong.");
+    within(stage("4. Answer validator")).getByText("Answer is too short");
+    within(stage("4. Answer validator")).getByText("Yes");
   });
 });

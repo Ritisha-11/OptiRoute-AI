@@ -7,7 +7,7 @@ interface ExamplePromptsProps {
 export function ExamplePrompts({ onSelect }: ExamplePromptsProps) {
   return (
     <div>
-      <p className="mb-2 text-sm font-medium">Example prompts</p>
+      <p className="mb-2 text-sm font-medium">Or choose an example, then press Ask</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {EXAMPLE_PROMPTS.map(({ label, hint, prompt }) => (
           <button

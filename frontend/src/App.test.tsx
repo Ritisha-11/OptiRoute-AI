@@ -16,8 +16,8 @@ function callsTo(path: string): number {
 }
 
 function runPrompt(prompt: string): void {
-  fireEvent.change(screen.getByRole("textbox", { name: "Prompt" }), { target: { value: prompt } });
-  fireEvent.click(screen.getByRole("button", { name: "Run" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Question" }), { target: { value: prompt } });
+  fireEvent.click(screen.getByRole("button", { name: "Ask" }));
 }
 
 beforeEach(() => {
@@ -46,7 +46,7 @@ describe("App", () => {
     await screen.findByText("Ready");
     const metricsCallsBefore = callsTo("/api/metrics");
 
-    fireEvent.click(screen.getByRole("switch", { name: "Cache" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Semantic cache" }));
     runPrompt("Explain lists");
 
     await screen.findByText(modelResponse.answer);
@@ -64,12 +64,12 @@ describe("App", () => {
     render(<App />);
     runPrompt("Explain lists");
 
-    await screen.findByText(/This can take 30 seconds/);
-    expect(screen.getByRole("button", { name: "Running" })).toHaveProperty("disabled", true);
+    await screen.findByText(/This can take 40 seconds/);
+    expect(screen.getByRole("button", { name: "Working" })).toHaveProperty("disabled", true);
 
     finish(await json(modelResponse));
     await screen.findByText(modelResponse.answer);
-    expect(screen.queryByText(/This can take 30 seconds/)).toBeNull();
+    expect(screen.queryByText(/This can take 40 seconds/)).toBeNull();
   });
 
   it("renders HTML in the answer as plain text", async () => {
@@ -78,8 +78,32 @@ describe("App", () => {
     render(<App />);
     runPrompt("Explain lists");
 
-    await screen.findByText(answer);
+    const badge = await screen.findByText("Answered by the small model");
+    expect(badge.closest("section")?.textContent).toContain(answer);
     expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("formats Markdown and formulas but does not load images", async () => {
+    const answer = "**Total**\n\n$$\nx^2\n$$\n\n![tracker](https://example.com/a.png)";
+    queryReply = () => json({ ...modelResponse, answer });
+    const { container } = render(<App />);
+    runPrompt("Explain lists");
+
+    expect((await screen.findByText("Total")).tagName).toBe("STRONG");
+    expect(container.querySelector(".katex-display")).not.toBeNull();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("warns about a flagged answer above the answer text", async () => {
+    const validation = { passed: false, issues: ["answer was cut off"], escalated: false };
+    queryReply = () => json({ ...modelResponse, validation });
+    render(<App />);
+    runPrompt("Explain lists");
+
+    const warning = (await screen.findByText("Possible problem:")).closest("p");
+    expect(warning?.textContent).toContain("answer was cut off");
+    const answer = screen.getByText(modelResponse.answer);
+    expect(warning?.compareDocumentPosition(answer)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it.each([
@@ -105,8 +129,8 @@ describe("App", () => {
 
   it("clears the cache and reports the backend's count", async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Clear cache" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear saved answers" }));
 
-    await screen.findByText("Cache entries cleared: 5");
+    await screen.findByText("Saved answers cleared: 5");
   });
 });

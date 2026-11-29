@@ -11,13 +11,13 @@ interface ValidationStageProps {
 
 export function ValidationStage({ validation, enabled, source }: ValidationStageProps) {
   if (!validation) {
-    return <Stage title="Validation" outcome={skipReason(enabled, source)} />;
+    return <Stage title="4. Answer validator" outcome={skipReason(enabled, source)} />;
   }
   const { passed, issues, escalated } = validation;
   return (
-    <Stage title="Validation" outcome={passed ? "Passed." : "Did not pass."}>
+    <Stage title="4. Answer validator" outcome={passed ? "Found no obvious problems. The answer could still be wrong." : "Found a possible problem. This check can be wrong."}>
       <ValueList
-        items={[{ label: "Escalated to the large model", value: escalated ? "Yes" : "No" }]}
+        items={[{ label: "Retried with the large model", value: escalated ? "Yes" : "No" }]}
       />
       {issues.length > 0 && (
         <div className="text-sm">
