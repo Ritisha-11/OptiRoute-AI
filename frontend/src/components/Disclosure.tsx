@@ -8,7 +8,7 @@ interface DisclosureProps {
 export function Disclosure({ summary, children }: DisclosureProps) {
   return (
     <details>
-      <summary className="cursor-pointer text-sm font-medium text-teal-800 hover:underline">
+      <summary className="cursor-pointer text-sm font-medium text-accent hover:underline">
         {summary}
       </summary>
       <div className="mt-3">{children}</div>

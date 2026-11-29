@@ -53,11 +53,11 @@ export function Divider({ orientation, label, size, onResize, onReset }: Divider
       onPointerMove={handlePointerMove}
       onKeyDown={handleKeyDown}
       onDoubleClick={onReset}
-      className={`group hidden touch-none items-center justify-center rounded select-none focus-visible:outline-2 focus-visible:outline-teal-700 md:flex ${isVertical ? "cursor-col-resize" : "cursor-row-resize"}`}
+      className={`group hidden touch-none items-center justify-center rounded select-none focus-visible:outline-2 focus-visible:outline-accent md:flex ${isVertical ? "cursor-col-resize" : "cursor-row-resize"}`}
     >
       <span
         aria-hidden="true"
-        className={`rounded-full bg-slate-300 group-hover:bg-teal-700 group-active:bg-teal-700 ${isVertical ? "h-12 w-1" : "h-1 w-12"}`}
+        className={`rounded-full bg-edge group-hover:bg-accent group-active:bg-accent ${isVertical ? "h-12 w-1" : "h-1 w-12"}`}
       />
     </div>
   );

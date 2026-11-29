@@ -34,11 +34,11 @@ export function OptionToggles({ options, onChange }: OptionTogglesProps) {
               />
               <span
                 aria-hidden="true"
-                className="relative h-5 w-9 rounded-full bg-slate-300 outline-offset-2 transition-colors peer-checked:bg-teal-700 peer-focus-visible:outline-2 peer-focus-visible:outline-teal-700 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
+                className="relative h-5 w-9 rounded-full bg-edge outline-offset-2 transition-colors peer-checked:bg-accent-fill peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"
               />
               {label}
             </label>
-            <p id={`${id}-${key}`} className="pl-11 text-xs text-slate-600">
+            <p id={`${id}-${key}`} className="pl-11 text-xs text-muted">
               {description}
             </p>
           </div>

@@ -34,10 +34,10 @@ interface SessionTotalsProps {
 export function SessionTotals({ metrics }: SessionTotalsProps) {
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600">Since the app started</p>
+      <p className="text-sm text-muted">Since the app started</p>
       <StatTiles items={mainItems(metrics.data)} />
       {metrics.error && (
-        <p className="text-sm text-red-800">Totals could not be loaded. {metrics.error.message}</p>
+        <p className="text-sm text-danger">Totals could not be loaded. {metrics.error.message}</p>
       )}
       <Disclosure summary="More totals">
         <ValueList items={otherItems(metrics.data)} />

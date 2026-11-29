@@ -9,6 +9,12 @@ const SOURCE_LABELS: Record<Source, string> = {
   large: "Answered by the large model",
 };
 
+const SOURCE_COLORS: Record<Source, string> = {
+  cache: "bg-accent/15 text-accent",
+  small: "bg-sky-400/15 text-sky-300",
+  large: "bg-indigo-400/20 text-indigo-200",
+};
+
 interface AnswerProps {
   response: Pick<QueryResponse, "answer" | "source" | "model" | "validation" | "metrics">;
 }
@@ -18,10 +24,10 @@ export function Answer({ response }: AnswerProps) {
   return (
     <div className="space-y-4">
       <p className="text-sm wrap-anywhere">
-        <span className="rounded-full bg-teal-100 px-3 py-1 font-medium text-teal-900">
+        <span className={`rounded-full px-3 py-1 font-medium ${SOURCE_COLORS[source]}`}>
           {SOURCE_LABELS[source]}
         </span>
-        {model && <span className="ml-2 text-slate-600">{model}</span>}
+        {model && <span className="ml-2 text-muted">{model}</span>}
       </p>
       <StatTiles
         items={[
@@ -35,7 +41,7 @@ export function Answer({ response }: AnswerProps) {
         ]}
       />
       {validation && !validation.passed && (
-        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+        <p className="rounded-md border border-warning/50 bg-warning/10 p-3 text-sm text-warning">
           <strong>Possible problem:</strong> {validation.issues.join("; ")}. This automatic check
           can be wrong.
         </p>

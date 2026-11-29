@@ -4,6 +4,7 @@ import { fetchHealth, fetchMetrics } from "./api/client";
 import type { QueryRequest } from "./api/types";
 import { Divider } from "./components/Divider";
 import { HealthIndicator } from "./components/HealthIndicator";
+import { Logo } from "./components/Logo";
 import { Pipeline } from "./components/Pipeline";
 import { QueryForm } from "./components/QueryForm";
 import { QueryOutcome } from "./components/QueryOutcome";
@@ -36,19 +37,27 @@ export function App() {
     state.status === "success" ? (
       <Pipeline response={state.response} options={state.options} />
     ) : (
-      <p className="text-sm text-slate-600">The steps appear here after each answer.</p>
+      <p className="text-sm text-muted">The steps appear here after each answer.</p>
     );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900 md:h-dvh">
-      <header className="shrink-0 border-b border-slate-200 bg-white">
+    <div className="flex min-h-dvh flex-col bg-page text-ink md:h-dvh">
+      <header className="shrink-0 border-b border-line bg-panel">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
-          <h1 className="text-lg font-semibold">OptiRoute AI</h1>
+          <div className="flex items-center gap-3">
+            <Logo />
+            <div>
+              <h1 className="text-lg leading-tight font-semibold">OptiRoute AI</h1>
+              <p className="hidden text-xs text-muted md:block">
+                Prompt optimization, caching and model routing
+              </p>
+            </div>
+          </div>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => { update(DEFAULT_SIZES); }}
-              className="hidden cursor-pointer rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 md:block"
+              className="hidden cursor-pointer rounded-md border border-edge px-3 py-1 text-sm hover:bg-raised md:block"
             >
               Reset layout
             </button>

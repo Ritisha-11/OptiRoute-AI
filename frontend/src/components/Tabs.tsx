@@ -30,12 +30,12 @@ export function Tabs<Id extends string>({ label, tabs, activeId, onChange }: Tab
   }
 
   return (
-    <div className="flex min-w-0 flex-col rounded-lg border border-slate-200 bg-white md:min-h-0">
+    <div className="flex min-w-0 flex-col rounded-lg border border-line bg-panel md:min-h-0">
       <div
         role="tablist"
         aria-label={label}
         onKeyDown={handleKeyDown}
-        className="flex shrink-0 border-b border-slate-200 px-1"
+        className="flex shrink-0 border-b border-line px-1"
       >
         {tabs.map(({ id, label: tabLabel }) => (
           <button
@@ -51,7 +51,7 @@ export function Tabs<Id extends string>({ label, tabs, activeId, onChange }: Tab
             aria-selected={id === activeId}
             tabIndex={id === activeId ? 0 : -1}
             onClick={() => { onChange(id); }}
-            className="-mb-px max-w-28 flex-1 cursor-pointer border-b-2 border-transparent px-0.5 py-3 text-sm font-medium text-slate-600 hover:text-slate-900 aria-selected:border-teal-700 aria-selected:text-teal-800"
+            className="-mb-px max-w-28 flex-1 cursor-pointer border-b-2 border-transparent px-0.5 py-3 text-sm font-medium text-muted hover:text-ink aria-selected:border-accent aria-selected:text-accent"
           >
             {tabLabel}
           </button>
@@ -65,7 +65,7 @@ export function Tabs<Id extends string>({ label, tabs, activeId, onChange }: Tab
           aria-labelledby={`${baseId}-${id}-tab`}
           hidden={id !== activeId}
           tabIndex={0}
-          className="p-4 sm:p-5 md:min-h-0 md:flex-1 md:overflow-y-auto"
+          className="relative p-4 sm:p-5 md:min-h-0 md:flex-1 md:overflow-y-auto"
         >
           <h2 className="sr-only">{tabLabel}</h2>
           {content}

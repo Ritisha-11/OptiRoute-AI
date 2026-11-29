@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+@theme {
+  --color-page: #0a1120;
+  --color-panel: #111b2e;
+  --color-raised: #1b2942;
+  --color-line: #2a3b59;
+  --color-edge: #6479a0;
+  --color-ink: #e8eef8;
+  --color-muted: #a8b6cc;
+  --color-accent: #2dd4bf;
+  --color-accent-hover: #5eead4;
+  --color-accent-fill: #0d9488;
+  --color-warning: #fcd34d;
+  --color-danger: #fca5a5;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background-color: var(--color-page);
+  }
+}
+
 @layer components {
   .answer > * + * {
     @apply mt-3;
@@ -18,15 +40,15 @@
   }
 
   .answer hr {
-    @apply border-slate-200;
+    @apply border-line;
   }
 
   .answer code {
-    @apply rounded bg-slate-100 px-1 text-sm;
+    @apply rounded bg-raised px-1 text-sm;
   }
 
   .answer pre {
-    @apply overflow-x-auto rounded-md bg-slate-100 p-3;
+    @apply overflow-x-auto rounded-md bg-raised p-3;
   }
 
   .answer .katex-display {

@@ -12,7 +12,7 @@ interface PipelineProps {
 
 export function Pipeline({ response, options }: PipelineProps) {
   return (
-    <ol className="-my-3 divide-y divide-slate-200">
+    <ol className="-my-3 divide-y divide-line">
       <OptimizationStage optimization={response.optimization} enabled={options.optimize} />
       <CacheStage cache={response.cache} enabled={options.cache} source={response.source} />
       <RoutingStage response={response} options={options} />

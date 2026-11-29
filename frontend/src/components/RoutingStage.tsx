@@ -42,7 +42,7 @@ export function RoutingStage({ response, options }: RoutingStageProps) {
               },
             ]}
           />
-          <p className="text-sm wrap-anywhere text-slate-700">Reason: {routing.reason}</p>
+          <p className="text-sm wrap-anywhere text-muted">Reason: {routing.reason}</p>
         </>
       )}
     </Stage>

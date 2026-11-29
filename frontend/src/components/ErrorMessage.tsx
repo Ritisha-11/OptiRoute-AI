@@ -26,7 +26,7 @@ interface ErrorMessageProps {
 export function ErrorMessage({ error }: ErrorMessageProps) {
   const { title, hint } = EXPLANATIONS[error.kind];
   return (
-    <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+    <div role="alert" className="rounded-lg border border-danger/50 bg-danger/10 p-4 text-sm text-danger">
       <p className="font-semibold">{title}</p>
       <p className="wrap-anywhere">{error.message}</p>
       <p className="mt-1">{hint}</p>

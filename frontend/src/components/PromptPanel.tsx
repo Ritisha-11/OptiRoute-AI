@@ -8,7 +8,7 @@ interface PromptPanelProps {
 
 export function PromptPanel({ title, text, tokens }: PromptPanelProps) {
   return (
-    <div className="min-w-0 rounded-md bg-slate-100 p-3 text-sm">
+    <div className="min-w-0 rounded-md bg-raised p-3 text-sm">
       <p className="mb-1 flex flex-wrap justify-between gap-x-2 font-medium">
         <span>{title}</span>
         <span className="tabular-nums">{formatCount(tokens)} tokens</span>

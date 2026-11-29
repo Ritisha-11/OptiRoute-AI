@@ -12,10 +12,10 @@ export function ExamplePrompts({ onSelect }: ExamplePromptsProps) {
           key={label}
           type="button"
           onClick={() => { onSelect(prompt); }}
-          className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-left text-sm hover:border-teal-700 hover:bg-teal-50"
+          className="cursor-pointer rounded-md border border-edge px-3 py-2 text-left text-sm hover:border-accent hover:bg-raised"
         >
           <span className="block font-medium">{label}</span>
-          <span className="hidden text-xs text-slate-600 md:block">{hint}</span>
+          <span className="hidden text-xs text-muted md:block">{hint}</span>
         </button>
       ))}
     </div>

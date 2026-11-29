@@ -46,15 +46,15 @@ export function QueryForm({ divider, isRunning, onRun }: QueryFormProps) {
           maxLength={MAX_PROMPT_LENGTH}
           rows={3}
           placeholder="Type your question here"
-          className="min-h-20 w-full flex-1 resize-none rounded-md border border-slate-300 p-3 text-base focus:outline-2 focus:outline-teal-700"
+          className="min-h-20 w-full flex-1 resize-none rounded-md border border-edge bg-page p-3 text-base placeholder:text-muted focus:outline-2 focus:outline-accent"
         />
-        <p className="mb-2 text-right text-xs text-slate-600 tabular-nums">
+        <p className="mb-2 text-right text-xs text-muted tabular-nums">
           {formatCount(prompt.length)} / {formatCount(MAX_PROMPT_LENGTH)} characters
         </p>
         <button
           type="submit"
           disabled={!canRun}
-          className="w-full shrink-0 cursor-pointer rounded-md bg-teal-700 px-6 py-2 font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+          className="w-full shrink-0 cursor-pointer rounded-md bg-accent px-6 py-2 font-semibold text-page hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-raised disabled:text-muted"
         >
           {isRunning ? "Working" : "Ask"}
         </button>

@@ -21,7 +21,7 @@ export function ValidationStage({ validation, enabled, source }: ValidationStage
       />
       {issues.length > 0 && (
         <div className="text-sm">
-          <p className="text-slate-600">Issues found</p>
+          <p className="text-muted">Issues found</p>
           <ul className="list-disc pl-5 wrap-anywhere">
             {issues.map((issue, index) => (
               <li key={index}>{issue}</li>

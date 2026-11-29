@@ -11,12 +11,12 @@ interface HealthSummary {
 }
 
 function summarize({ data, error }: HealthIndicatorProps["health"]): HealthSummary {
-  if (error?.kind === "offline") return { text: "Backend not running", dotClass: "bg-red-600" };
-  if (error) return { text: "Health check failed", dotClass: "bg-red-600" };
+  if (error?.kind === "offline") return { text: "Backend not running", dotClass: "bg-red-400" };
+  if (error) return { text: "Health check failed", dotClass: "bg-red-400" };
   if (!data) return { text: "Checking backend", dotClass: "bg-slate-400" };
-  if (!data.ollama) return { text: "Degraded: Ollama is unreachable", dotClass: "bg-amber-500" };
-  if (data.status === "degraded") return { text: "Degraded", dotClass: "bg-amber-500" };
-  return { text: "Ready", dotClass: "bg-green-600" };
+  if (!data.ollama) return { text: "Degraded: Ollama is unreachable", dotClass: "bg-amber-400" };
+  if (data.status === "degraded") return { text: "Degraded", dotClass: "bg-amber-400" };
+  return { text: "Ready", dotClass: "bg-green-400" };
 }
 
 export function HealthIndicator({ health }: HealthIndicatorProps) {
@@ -28,7 +28,7 @@ export function HealthIndicator({ health }: HealthIndicatorProps) {
         {text}
       </p>
       {health.data && (
-        <p className="text-xs wrap-anywhere text-slate-600">
+        <p className="text-xs wrap-anywhere text-muted">
           Small: {health.data.models.small} | Large: {health.data.models.large}
         </p>
       )}
